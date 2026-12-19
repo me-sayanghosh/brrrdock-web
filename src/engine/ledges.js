@@ -23,7 +23,7 @@ export function isVisible(ledge, x) {
  * @param {object} scene
  * @param {number} scene.width
  * @param {number} scene.height
- * @param {{id:number,x:number,y:number,w:number,h:number}[]} scene.windows front to back
+ * @param {{id:number,x:number,y:number,w:number,h:number,full?:boolean}[]} scene.windows front to back
  * @param {{x0:number,x1:number,y:number}|null} scene.dock its top edge, while any of it shows
  * @param {boolean} scene.dragged a window is in the pointer's grip
  */
@@ -41,7 +41,8 @@ export function computeLedges({ width, height, windows, dock = null, dragged = f
   windows.forEach((win, index) => {
     const x0 = Math.max(0, win.x);
     const x1 = Math.min(width, win.x + win.w);
-    if (x1 - x0 <= 60) return;
+    // A zoomed window hides what is behind it but, as in the app, collects nothing itself.
+    if (win.full || x1 - x0 <= 60) return;
     let visible = [[x0, x1]];
     for (const front of windows.slice(0, index)) {
       if (front.y < win.y && front.y + front.h >= win.y) {
