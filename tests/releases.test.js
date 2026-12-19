@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { toReleases, fetchReleases, latestDownload, megabytes } from '../src/releases.js';
 import { sleepsUntilChristmas, sleepsLabel } from '../src/ui/countdown.js';
+import { decemberFor } from '../src/ui/calendar.js';
 
 const site = { releasesRepo: 'someone/app-releases', asset: 'App.dmg' };
 const release = (over = {}) => ({
@@ -34,6 +35,14 @@ test('says whether there is a release, none yet, or no way to tell', async () =>
 test('the latest link never changes between releases', () => {
   assert.equal(latestDownload(site), 'https://github.com/someone/app-releases/releases/latest/download/App.dmg');
   assert.equal(megabytes(2_400_000), '2.4 MB');
+});
+
+test('the calendar shows this December, starting on the right weekday', () => {
+  const december = decemberFor(new Date(2026, 11, 19));
+  assert.deepEqual(december.cells.slice(0, 4), [null, null, 1, 2]);
+  assert.equal(december.cells.length, 33);
+  assert.equal(december.today, 19);
+  assert.equal(decemberFor(new Date(2027, 0, 3)).today, null);
 });
 
 test('counts the sleeps to Christmas', () => {

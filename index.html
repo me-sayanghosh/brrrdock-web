@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>Brrrdock: snow and Christmas lights on your Mac</title>
   <meta name="description" content="A menu bar app for Mac. Snow lands on your windows and Dock, lights hang along the top of the screen, and Santa drives past.">
   <meta property="og:type" content="website">
@@ -11,209 +11,193 @@
   <meta property="og:description" content="Snow on your windows and Dock, Christmas lights and Santa, from your menu bar.">
   <meta property="og:image" content="https://me-sayanghosh.github.io/brrrdock-web/assets/app-home.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0a0a0b">
+  <meta name="theme-color" content="#14213d">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="backdrop" aria-hidden="true"></canvas>
 
   <header class="top">
     <a class="brand" href="#main">
-      <img src="assets/icon-256.png" alt="" width="34" height="34">
+      <img src="assets/icon-256.png" alt="" width="30" height="30">
       <span>Brrrdock</span>
     </a>
-    <nav aria-label="Page">
-      <a href="#how">How it works</a>
-      <a href="#features">Features</a>
-      <a href="#install">Install</a>
-      <a href="#releases">Releases</a>
-    </nav>
-    <a class="button small" data-download="link" href="#install">Download</a>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="headline">
-      <div class="intro">
-        <h1 id="headline">Snow that lands on your Mac.</h1>
-        <div>
-          <p>It settles on your windows and your Dock. Shake a window and it falls off. Then the elves come to sweep.</p>
-          <p class="actions">
-            <a class="button" data-download="button" href="#install">Download for Mac</a>
-            <span class="note" data-download-note>For macOS 13 or later, Apple silicon and Intel.</span>
-          </p>
-        </div>
-      </div>
+      <h1 id="headline">Snow that lands <span class="soft">on your Mac.</span></h1>
+      <p class="lede">It piles up on your windows and your Dock. Give a window a shake, or wait for the elves to sweep.</p>
+      <a class="button" data-download="button" href="#install">Download for Mac</a>
+      <p class="fine" data-download-note>For macOS 13 or later, Apple silicon and Intel.</p>
+    </section>
 
-      <noscript><p class="note">The screen below is a live demo and needs JavaScript.</p></noscript>
+    <div class="stage">
+      <noscript><p class="fine">The desktop below is a live demo and needs JavaScript.</p></noscript>
+      <p class="hint" id="hint">Open the snowflake<br>to change anything
+        <svg viewBox="0 0 56 44" aria-hidden="true"><path d="M2 8c22-6 42 2 44 30M37 29l9 10 7-12"/></svg>
+      </p>
 
       <div class="screen" id="screen">
-        <svg class="wallpaper" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <circle cx="680" cy="330" r="40" fill="#d5d8de"/>
-          <g fill="#c9ccd3">
-            <circle cx="170" cy="130" r="1.8"/><circle cx="330" cy="250" r="1.4"/><circle cx="520" cy="110" r="1.6"/>
-            <circle cx="700" cy="220" r="1.2"/><circle cx="870" cy="140" r="1.8"/><circle cx="1040" cy="300" r="1.3"/>
-            <circle cx="1380" cy="120" r="1.5"/><circle cx="1490" cy="330" r="1.2"/><circle cx="90" cy="360" r="1.3"/>
-          </g>
-          <path fill="#1d1f23" d="M0 610 C180 520 300 560 450 600 S720 500 900 540 S1180 660 1360 560 S1540 540 1600 570 V900 H0 Z"/>
-          <path fill="#26292e" d="M0 730 C200 660 360 730 560 750 S900 640 1120 700 S1420 760 1600 690 V900 H0 Z"/>
-          <g fill="#141518">
-            <path d="M228 640 l34 70 h-18 l30 62 h-92 l30 -62 h-18 Z"/>
-            <path d="M300 676 l26 54 h-14 l23 48 h-70 l23 -48 h-14 Z"/>
-            <path d="M1300 632 l36 74 h-19 l31 66 h-96 l31 -66 h-19 Z"/>
-            <path d="M1375 678 l25 52 h-13 l22 46 h-68 l22 -46 h-13 Z"/>
-            <path d="M1438 660 l29 60 h-15 l25 54 h-78 l25 -54 h-15 Z"/>
-          </g>
-          <path fill="#303339" d="M0 830 C260 780 520 850 800 838 S1320 790 1600 836 V900 H0 Z"/>
-        </svg>
+        <img class="wallpaper" id="wallpaper" src="assets/wallpaper-dusk.svg" alt="">
 
         <div class="menubar">
           <span class="menu-app">Desktop</span>
           <span class="menu-item">File</span>
+          <span class="menu-item">Edit</span>
           <span class="menu-item">View</span>
+          <span class="menu-item">Go</span>
+          <span class="menu-item">Window</span>
+          <span class="menu-item">Help</span>
           <span class="menu-space"></span>
-          <button type="button" data-do="controls" data-tab="Home" aria-label="Open Brrrdock">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none" d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5M6.3 2.6 8 4.2l1.700-1.6M6.3 13.4 8 11.800l1.7 1.6"/></svg>
+          <button type="button" id="snowflake" data-do="controls" aria-label="Brrrdock settings" aria-expanded="false" aria-controls="controls">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none" d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5M6.3 2.6 8 4.2l1.7-1.6M6.3 13.4 8 11.8l1.7 1.6"/></svg>
           </button>
+          <svg class="status extra" viewBox="0 0 26 14" aria-hidden="true"><rect x="1" y="2" width="20" height="10" rx="3" fill="none" stroke="currentColor" opacity=".6"/><rect x="3" y="4" width="13" height="6" rx="1.5" fill="currentColor"/><path d="M23 5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".6"/></svg>
+          <svg class="status extra" viewBox="0 0 18 14" aria-hidden="true"><path d="M2 5.5a10 10 0 0 1 14 0M4.6 8.3a6.4 6.4 0 0 1 8.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="11.6" r="1.5" fill="currentColor"/></svg>
+          <svg class="status extra" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m9.2 9.2 3.3 3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           <span id="clock"></span>
         </div>
 
-        <section class="win welcome" id="welcome" data-window="1" aria-label="Welcome window">
-          <div class="titlebar" tabindex="0" role="group" aria-label="Welcome window title bar. Drag, or move with the arrow keys.">
-            <span class="lights-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="title">Welcome</span>
+        <section class="win notes" data-window="1" aria-label="Reminders window">
+          <div class="titlebar" tabindex="0" role="group" aria-label="Reminders title bar. Drag, or move with the arrow keys.">
+            <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="title">Reminders</span>
           </div>
           <div class="body">
-            <h2>Grab this window by its title bar.</h2>
-            <p>Give it a shake and the snow on top tumbles off. Move the pointer through a drift to brush it away.</p>
-            <p><button type="button" class="chip" data-do="shake">Shake it for me</button></p>
+            <h2>Before the 25th</h2>
+            <ul class="todo">
+              <li><label><input type="checkbox" checked><span>Untangle the lights</span></label></li>
+              <li><label><input type="checkbox" checked><span>Book the train home</span></label></li>
+              <li><label><input type="checkbox"><span>Post the cards</span></label></li>
+              <li><label><input type="checkbox"><span>Hide the presents</span></label></li>
+              <li><label><input type="checkbox"><span>Drag this window and shake it</span></label></li>
+            </ul>
+            <button type="button" class="shake" data-do="shake">Shake it for me</button>
           </div>
         </section>
 
-        <section class="win controls" id="controls" data-window="2" aria-label="Brrrdock settings window">
-          <div class="titlebar" tabindex="0" role="group" aria-label="Brrrdock window title bar. Drag, or move with the arrow keys.">
-            <span class="lights-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="title">Brrrdock</span>
+        <section class="win calendar" data-window="2" aria-label="Calendar window">
+          <div class="titlebar" tabindex="0" role="group" aria-label="Calendar title bar. Drag, or move with the arrow keys.">
+            <span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="title">Calendar</span>
           </div>
+          <div class="body">
+            <h2 id="month">December</h2>
+            <div class="days" id="days" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="popover" id="controls" role="dialog" aria-label="Brrrdock settings" hidden>
           <div class="app" id="panel"></div>
         </section>
 
         <canvas id="sky" aria-hidden="true"></canvas>
 
         <div class="dock" id="dock" aria-hidden="true">
-          <span class="app-icon"><svg viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10v10H3z"/></svg></span>
-          <span class="app-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m15 9-2 4-4 2 2-4z"/></svg></span>
-          <span class="app-icon extra"><svg viewBox="0 0 24 24"><path d="M3.500 6.500h17v11h-17z M4 7l8 6 8-6"/></svg></span>
-          <span class="app-icon extra"><svg viewBox="0 0 24 24"><path d="M9 17V6l10-2v11"/><circle cx="6.500" cy="17" r="2.500"/><circle cx="16.500" cy="15" r="2.500"/></svg></span>
-          <span class="app-icon"><svg viewBox="0 0 24 24"><path d="M5 4.500h14v15H5z M8 9h8M8 12h8M8 15h5"/></svg></span>
-          <span class="app-icon extra"><svg viewBox="0 0 24 24"><path d="M5 6h14v13H5z M5 10h14M8 4v4M16 4v4"/></svg></span>
-          <span class="app-icon"><img src="assets/icon-180.png" alt="" width="44" height="44"></span>
+          <svg class="app-icon" viewBox="0 0 48 48"><defs><linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1f7ae0"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#g-blue)"/><path d="M10 15.500a3 3 0 0 1 3-3h7l3.500 4H35a3 3 0 0 1 3 3V33a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3Z" fill="#fff"/><path d="M10 21h28" stroke="#cfe6ff" stroke-width="1.500"/></svg>
+          <svg class="app-icon" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#f4f6fa"/><circle cx="24" cy="24" r="17" fill="#2b86ee"/><circle cx="24" cy="24" r="17" fill="none" stroke="#bcd9fb" stroke-width="1.500"/><path d="m33 15-6.500 11.500L22 22Z" fill="#ff453a"/><path d="M15 33l6.500-11.500L26 26Z" fill="#fff"/></svg>
+          <svg class="app-icon extra" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#fff"/><text x="24" y="16" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="9.500" font-weight="700" fill="#e0342b">DEC</text><text id="dock-day" x="24" y="39" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="23" font-weight="500" fill="#1d1d1f">25</text></svg>
+          <svg class="app-icon extra" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#fffdf4"/><path d="M0 11a11 11 0 0 1 11-11h26a11 11 0 0 1 11 11v2H0Z" fill="#ffcf4d"/><path d="M9 22h30M9 29h30M9 36h19" stroke="#c9c5b6" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="app-icon extra" viewBox="0 0 48 48"><defs><linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a8a"/><stop offset="1" stop-color="#e3244a"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#g-red)"/><path d="M20 33V15l16-3.500V29" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><ellipse cx="16.500" cy="33.500" rx="4.500" ry="3.800" fill="#fff"/><ellipse cx="32.500" cy="30" rx="4.500" ry="3.800" fill="#fff"/></svg>
+          <svg class="app-icon" viewBox="0 0 48 48"><defs><linearGradient id="g-mail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ad1ff"/><stop offset="1" stop-color="#1668d8"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#g-mail)"/><rect x="9" y="14" width="30" height="21" rx="4" fill="#fff"/><path d="m11 17 13 10 13-10" fill="none" stroke="#2a86e6" stroke-width="2" stroke-linejoin="round"/></svg>
+          <img class="app-icon" src="assets/icon-180.png" alt="" width="48" height="48">
+          <span class="dock-rule"></span>
+          <svg class="app-icon" viewBox="0 0 48 48"><path d="M12 13h24l-2.600 27a3 3 0 0 1-3 2.700H17.600a3 3 0 0 1-3-2.700Z" fill="#dfe6ef" fill-opacity=".85"/><rect x="10" y="9" width="28" height="5" rx="2.500" fill="#f4f7fb"/><path d="M19 19l1 18M24 19v18M29 19l-1 18" stroke="#9aa7b8" stroke-width="1.800" stroke-linecap="round"/></svg>
         </div>
       </div>
 
-      <div class="try" role="group" aria-label="Try it on the screen above">
-        <button type="button" class="chip" data-do="santa">Call Santa</button>
-        <button type="button" class="chip" data-do="shake">Shake a window</button>
-        <button type="button" class="chip" data-do="elves">Send the elves</button>
-        <button type="button" class="chip" data-do="present">Drop a present</button>
-        <button type="button" class="chip" data-do="peekDock">Hide the Dock and bring it back</button>
-        <button type="button" class="chip" data-do="timer">Snow timer, sped up</button>
-        <button type="button" class="chip" data-do="fireworks">Fireworks</button>
-        <button type="button" class="chip quiet" id="pause">Pause</button>
+      <div class="looks" role="group" aria-label="Scenes">
+        <button type="button" data-scene="Classic Christmas" aria-pressed="true">Classic Christmas</button>
+        <button type="button" data-scene="Cozy Cabin" aria-pressed="false">Cozy Cabin</button>
+        <button type="button" data-scene="Winter Wonderland" aria-pressed="false">Winter Wonderland</button>
+        <button type="button" data-scene="Candy Cane" aria-pressed="false">Candy Cane</button>
+        <button type="button" data-scene="Santa's Night" aria-pressed="false">Santa's Night</button>
+        <button type="button" id="pause" class="pause">Pause</button>
       </div>
-      <div id="controls-slot"></div>
+    </div>
+
+    <section class="points" aria-label="About the app">
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+        <h2>Yours to change</h2>
+        <p>Eight scenes to start from. Every part can be adjusted or switched off.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <h2>Private</h2>
+        <p>No account. Your calendar is read only if you ask for meeting banners, and never leaves your Mac.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 14 7-6 1.500L11 19Z"/></svg>
+        <h2>Out of your way</h2>
+        <p>Clicks pass straight through the snow, and it hides during calls and full-screen video.</p>
+      </div>
     </section>
 
-    <section class="band" id="how" aria-labelledby="how-title">
-      <h2 id="how-title">How a snowfall goes</h2>
-      <ol class="steps">
-        <li>
-          <svg class="art" viewBox="0 0 120 72" aria-hidden="true"><rect class="pane" x="30" y="30" width="60" height="38" rx="6"/><path class="bar" d="M30 42h60"/><circle class="snow" cx="14" cy="14" r="2.5"/><circle class="snow" cx="34" cy="8" r="1.8"/><circle class="snow" cx="52" cy="20" r="2.8"/><circle class="snow" cx="74" cy="10" r="2"/><circle class="snow" cx="96" cy="18" r="2.5"/><circle class="snow" cx="108" cy="40" r="2"/><circle class="snow" cx="10" cy="46" r="1.8"/><circle class="snow" cx="66" cy="46" r="2.2"/><circle class="snow" cx="46" cy="54" r="1.6"/><circle class="snow" cx="100" cy="60" r="2.4"/></svg>
-          <h3>It falls</h3>
-          <p>Flakes drift over whatever you are doing. Clicks pass straight through them.</p>
-          <button type="button" class="link" data-do="blizzard">Show a flurry</button>
-        </li>
-        <li>
-          <svg class="art" viewBox="0 0 120 72" aria-hidden="true"><rect class="pane" x="30" y="30" width="60" height="38" rx="6"/><path class="bar" d="M30 42h60"/><path class="snow" d="M30 30c4-7 10-9 16-8s9-4 16-3 9 4 15 3 11 2 13 8z"/><path class="snow" d="M2 70c8-7 16-5 24-6l4 6z M90 70l4-6c9 1 17-2 24 6z"/><circle class="snow" cx="20" cy="14" r="2"/><circle class="snow" cx="62" cy="8" r="2.4"/><circle class="snow" cx="102" cy="22" r="2"/></svg>
-          <h3>It settles</h3>
-          <p>Drifts build on the tops of small windows, on the Dock and along the bottom edge. When a hidden Dock slides up, it carries its snow with it.</p>
-          <button type="button" class="link" data-do="peekDock">Hide the Dock</button>
-        </li>
-        <li>
-          <svg class="art" viewBox="0 0 120 72" aria-hidden="true"><g transform="rotate(-7 60 40)"><rect class="pane" x="30" y="20" width="60" height="36" rx="6"/><path class="bar" d="M30 32h60"/></g><path class="move" d="M18 26c-5 7-5 15 0 22M10 22c-8 11-8 21 0 30M102 26c5 7 5 15 0 22"/><circle class="snow" cx="36" cy="62" r="3.5"/><circle class="snow" cx="46" cy="68" r="2.5"/><circle class="snow" cx="84" cy="58" r="4"/><circle class="snow" cx="94" cy="66" r="2.8"/><circle class="snow" cx="74" cy="66" r="2"/><circle class="snow" cx="98" cy="50" r="2.2"/></svg>
-          <h3>You shake it off</h3>
-          <p>Drag or shake a window and its snow tumbles down onto whatever is below.</p>
-          <button type="button" class="link" data-do="shake">Shake a window</button>
-        </li>
-        <li>
-          <span class="art" aria-hidden="true"><i class="sprite s-elf"></i></span>
-          <h3>Elves clean up</h3>
-          <p>When a drift gets deep they arrive with a broom, a shovel, a snow blower or a plough. Window tops are reached by balloon.</p>
-          <button type="button" class="link" data-do="elves">Send the elves</button>
-        </li>
-      </ol>
-    </section>
-
-    <section class="band" id="features" aria-labelledby="features-title">
-      <h2 id="features-title">More than falling snow</h2>
-      <div class="parade" aria-hidden="true"><i class="sprite s-sleigh"></i><i class="sprite s-deer"></i><i class="sprite s-deer two"></i><i class="sprite s-deer three"></i></div>
-      <dl class="features">
-        <div>
-          <dt>Santa announces your meetings</dt>
-          <dd>Turn it on and a banner flies past before each one, and again as it starts. Your calendar is read only on your Mac.</dd>
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Good to know</h2>
+      <details>
+        <summary>What is Brrrdock?</summary>
+        <div class="answer">
+          <p>A small Christmas app that lives in your Mac's menu bar. Snow falls over your desktop and settles on your windows and Dock, lights hang along the top, and Santa, penguins and elves come and go.</p>
         </div>
-        <div>
-          <dt>A snow timer for focus</dt>
-          <dd>Snow gathers for 15 to 60 minutes. When time is up, elves sweep it and Santa flies in.</dd>
+      </details>
+      <details id="install">
+        <summary>How do I install it?</summary>
+        <div class="answer">
+          <ol>
+            <li><strong>Open the download</strong> and drag Brrrdock into your Applications folder.</li>
+            <li data-unnotarised><strong>Open Brrrdock once.</strong> macOS stops it, because this build is not yet notarised by Apple.</li>
+            <li data-unnotarised><strong>Go to System Settings, then Privacy &amp; Security,</strong> scroll down and click Open Anyway. You only do this once.</li>
+            <li><strong>Look for the snowflake</strong> in your menu bar. Everything is controlled from there.</li>
+          </ol>
         </div>
-        <div>
-          <dt>An advent calendar</dt>
-          <dd>A door a day from 1 to 24 December, each with a small surprise on your screen.</dd>
+      </details>
+      <details>
+        <summary>What else can it do?</summary>
+        <div class="answer">
+          <ul>
+            <li>Santa flies a banner before each meeting, if you turn that on.</li>
+            <li>A snow timer for focus: snow gathers for 15 to 60 minutes, then elves sweep it.</li>
+            <li>An advent calendar, with a small surprise a day until Christmas Eve.</li>
+            <li>It snows harder as you type. Only the number of key presses is read, never the keys.</li>
+            <li>Your scripts can call Santa: <code>open "brrrdock://santa?message=Build+passed"</code></li>
+          </ul>
         </div>
-        <div>
-          <dt>It snows harder as you type</dt>
-          <dd>Only the number of key presses is read, never the keys.</dd>
+      </details>
+      <details>
+        <summary>Does it need permissions or an account?</summary>
+        <div class="answer">
+          <p>No account. macOS asks for permission only if you turn on meeting banners, so that Santa can read your calendar.</p>
         </div>
-        <div>
-          <dt>It gets out of the way</dt>
-          <dd>Hidden while the camera or microphone is in use. Lights fade under the pointer.</dd>
+      </details>
+      <details id="releases">
+        <summary>What changed in each version?</summary>
+        <div class="answer">
+          <div id="release-list" class="releases" aria-live="polite">Loading the list of releases.</div>
+          <noscript><p><a href="https://github.com/me-sayanghosh/brrrdock-releases/releases">See all releases on GitHub.</a></p></noscript>
         </div>
-        <div>
-          <dt>Your scripts can call Santa</dt>
-          <dd>Run <code>open "brrrdock://santa?message=Build+passed"</code> at the end of a build.</dd>
-        </div>
-      </dl>
-      <figure class="shot">
-        <img src="assets/app-home.jpg" alt="The Brrrdock app's Home page: a moving preview of the screen, a countdown to Christmas, buttons for Santa, presents, fireworks and elves, and switches for each part." width="1400" height="1132" loading="lazy">
-        <figcaption>The app's own Home page. The window in the demo above is a small copy of it.</figcaption>
-      </figure>
-    </section>
-
-    <section class="band" id="install" aria-labelledby="install-title">
-      <h2 id="install-title">Install it</h2>
-      <p><a class="button" data-download="button" href="#releases">Download for Mac</a> <span class="note" data-download-note>For macOS 13 or later, Apple silicon and Intel.</span></p>
-      <ol class="install">
-        <li><strong>Open the download</strong> and drag Brrrdock into your Applications folder.</li>
-        <li data-unnotarised><strong>Open Brrrdock once.</strong> macOS stops it, because this build is not yet notarised by Apple.</li>
-        <li data-unnotarised><strong>Go to System Settings, then Privacy &amp; Security,</strong> scroll down and click Open Anyway. You only do this once.</li>
-        <li><strong>Look for the snowflake</strong> in your menu bar. Everything is controlled from there.</li>
-      </ol>
-      <p class="note">No account. No permission is asked for unless you turn on meeting banners.</p>
-    </section>
-
-    <section class="band" id="releases" aria-labelledby="releases-title">
-      <h2 id="releases-title">Releases</h2>
-      <div id="release-list" class="releases" aria-live="polite">Loading the list of releases.</div>
-      <noscript><p><a href="https://github.com/me-sayanghosh/brrrdock-releases/releases">See all releases on GitHub.</a></p></noscript>
+      </details>
     </section>
   </main>
 
   <footer class="foot">
+    <nav aria-label="Footer">
+      <a href="#install">Install</a>
+      <a href="#releases">Releases</a>
+      <a href="https://github.com/me-sayanghosh/brrrdock-releases/issues">Report a problem</a>
+    </nav>
     <p>Brrrdock is an independent app. Mac, macOS and Dock are trademarks of Apple Inc., which does not endorse it.</p>
-    <p>This page sets no cookies. The release list is read from GitHub.</p>
+    <p>This page sets no cookies. It loads its headline font from Google Fonts and the release list from GitHub.</p>
   </footer>
 </body>
 </html>

@@ -20,7 +20,7 @@ function el(tag, attributes = {}, ...children) {
  */
 export function createPanel(root, app) {
   let current = 'Home';
-  const tabs = el('div', { class: 'sidebar', role: 'tablist', 'aria-label': 'Brrrdock pages', 'aria-orientation': 'vertical' });
+  const tabs = el('div', { class: 'sidebar', role: 'tablist', 'aria-label': 'Brrrdock pages' });
   const page = el('div', { class: 'page', role: 'tabpanel', id: 'panel-page', tabindex: 0 });
   root.replaceChildren(tabs, page);
 

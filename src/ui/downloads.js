@@ -46,7 +46,7 @@ function listReleases(found, list) {
       make('h3', `Version ${release.version}`),
       make('p', release.date ? date.format(new Date(release.date)) : '', 'when'),
       // Release notes are shown as text, never as markup.
-      make('p', release.notes || 'No notes for this version.', 'notes'),
+      make('p', release.notes || 'No notes for this version.', 'notes-text'),
       link,
     );
     return item;

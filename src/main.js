@@ -7,6 +7,8 @@ import { settingsFor } from './engine/presets.js';
 import { loadSheet, flakeSprites } from './engine/sprites.js';
 import { createWindows } from './ui/windows.js';
 import { createPanel } from './ui/panel.js';
+import { drawCalendar } from './ui/calendar.js';
+import { createBackdrop } from './ui/backdrop.js';
 import { fetchReleases } from './releases.js';
 import { showDownloads } from './ui/downloads.js';
 import { SITE } from './config.js';
@@ -18,12 +20,21 @@ const $ = (selector) => document.querySelector(selector);
 const screen = $('#screen');
 const canvas = $('#sky');
 const dock = $('#dock');
-const welcome = $('#welcome');
+const notes = $('.notes');
+const calendar = $('.calendar');
 const controls = $('#controls');
+const snowflake = $('#snowflake');
+const wallpaper = $('#wallpaper');
 const ctx = canvas.getContext('2d');
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const narrow = matchMedia('(max-width: 940px)');
+const narrow = matchMedia('(max-width: 760px)');
+
+/** The hour each scene is set in. */
+const SKY = {
+  'Classic Christmas': 'dusk', 'Cozy Cabin': 'night', 'Winter Wonderland': 'day', 'Candy Cane': 'dusk',
+  Blizzard: 'day', "Santa's Night": 'night', 'Bauble Garland': 'dusk', 'Quiet Workday': 'day',
+};
 
 const state = {
   scene: 'Classic Christmas',
@@ -36,7 +47,7 @@ const state = {
 
 const field = new SnowField();
 const friends = new Friends();
-const windows = createWindows(screen, [welcome, controls], () => requestAnimationFrame(redraw));
+const windows = createWindows(screen, [notes, calendar], () => requestAnimationFrame(redraw));
 const sprites = flakeSprites();
 let sheet = null;
 let pointer = null;
@@ -46,7 +57,8 @@ let seeded = false;
 // ---- What the buttons do. Every one works on the screen at the top, so bring it into view.
 
 const lookAtScreen = () => {
-  if (screen.getBoundingClientRect().bottom < innerHeight * 0.75) screen.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'end' });
+  const box = screen.getBoundingClientRect();
+  if (box.bottom < 240 || box.top > innerHeight * 0.6) screen.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
   if (state.paused) setPaused(false);
 };
 
@@ -64,6 +76,10 @@ const app = {
   useScene(name) {
     state.scene = name;
     state.settings = settingsFor(name);
+    wallpaper.src = `assets/wallpaper-${SKY[name] ?? 'dusk'}.svg`;
+    for (const button of document.querySelectorAll('[data-scene]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.scene === name));
+    }
   },
   santa(options) {
     lookAtScreen();
@@ -98,8 +114,8 @@ const app = {
   shake() {
     lookAtScreen();
     needDrifts();
-    if (field.depth(1, welcome.getBoundingClientRect().width / 2) < 3) field.lay(1, 14);
-    windows.shake(welcome);
+    if (field.depth(1, notes.getBoundingClientRect().width / 2) < 3) field.lay(1, 14);
+    windows.shake(notes);
   },
   hideDock(hidden) {
     state.dockHidden = hidden;
@@ -121,24 +137,37 @@ const panel = createPanel($('#panel'), app);
 // ---- Layout.
 
 function arrange() {
-  const small = narrow.matches;
-  const slot = $('#controls-slot');
-  if (small && controls.parentElement !== slot) {
-    slot.append(controls);
-    controls.style.transform = '';
-  } else if (!small && controls.parentElement !== screen) {
-    screen.insertBefore(controls, canvas);
-  }
   const width = screen.clientWidth;
-  if (small) {
-    windows.move(welcome, Math.max(14, (width - welcome.offsetWidth) / 2), 80);
+  calendar.hidden = narrow.matches;
+  if (narrow.matches) {
+    windows.move(notes, (width - notes.offsetWidth) / 2, 78);
   } else {
-    const gap = Math.max(16, (width - welcome.offsetWidth - controls.offsetWidth) / 3);
-    windows.move(welcome, gap, Math.max(92, screen.clientHeight * 0.16));
-    // Clear of the lights above, and of the Dock below when the screen is tall enough for both.
-    const clear = screen.clientHeight - controls.offsetHeight - 92;
-    windows.move(controls, width - gap - controls.offsetWidth, Math.max(64, Math.min(screen.clientHeight * 0.14, clear)));
+    const spare = width - notes.offsetWidth - calendar.offsetWidth;
+    windows.move(notes, spare * 0.14, 108);
+    windows.move(calendar, notes.offsetWidth + spare * 0.6, 168);
   }
+  placeMenu();
+}
+
+/** The menu hangs from the snowflake, and the hint points at it. */
+function placeMenu() {
+  const origin = screen.getBoundingClientRect();
+  const button = snowflake.getBoundingClientRect();
+  const middle = button.left - origin.left + button.width / 2;
+  const menu = Math.min(360, origin.width - 16);
+  controls.style.left = `${Math.max(8, Math.min(origin.width - menu - 8, middle - menu * 0.66))}px`;
+  const hint = $('#hint');
+  // The arrow's tip is 0px from the hint's right edge, and 56px wide.
+  hint.style.left = `${Math.max(0, middle - hint.offsetWidth + 6)}px`;
+}
+
+function showMenu(open, { focus = true } = {}) {
+  controls.hidden = !open;
+  snowflake.setAttribute('aria-expanded', String(open));
+  if (!open) return;
+  panel.render();
+  placeMenu();
+  if (focus) controls.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
 }
 
 function resize() {
@@ -261,6 +290,7 @@ function setPaused(paused) {
   const button = $('#pause');
   button.textContent = paused ? 'Play' : 'Pause';
   run();
+  backdrop.run();
 }
 
 // ---- Pointer, menu bar, Dock, feature buttons.
@@ -271,7 +301,7 @@ screen.addEventListener('pointermove', (event) => {
 });
 screen.addEventListener('pointerleave', () => (pointer = null));
 screen.addEventListener('click', (event) => {
-  if (event.target.closest('.win, .dock, .menubar')) return;
+  if (event.target.closest('.win, .popover, .dock, .menubar')) return;
   const origin = screen.getBoundingClientRect();
   friends.click(event.clientX - origin.left, event.clientY - origin.top);
 });
@@ -282,11 +312,8 @@ document.addEventListener('click', (event) => {
   const trigger = event.target.closest('[data-do]');
   if (!trigger) return;
   const action = trigger.dataset.do;
-  if (action === 'controls') {
-    panel.show(trigger.dataset.tab ?? 'Scenes');
-    if (narrow.matches) controls.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
-    else windows.front(controls);
-  } else if (action === 'santa') app.santa({});
+  if (action === 'controls') showMenu(controls.hidden);
+  else if (action === 'santa') app.santa({});
   else app[action]?.();
 });
 
@@ -296,12 +323,46 @@ function clock() {
 clock();
 setInterval(clock, 20_000);
 
+// The menu closes on Escape, or a click anywhere else on the desktop.
+controls.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  showMenu(false);
+  snowflake.focus({ preventScroll: true });
+});
+screen.addEventListener('pointerdown', (event) => {
+  if (!controls.hidden && !event.target.closest('.popover, #snowflake')) showMenu(false);
+});
+for (const button of document.querySelectorAll('[data-scene]')) {
+  button.addEventListener('click', () => {
+    app.useScene(button.dataset.scene);
+    if (!controls.hidden) panel.render();
+    requestAnimationFrame(redraw);
+  });
+}
+
+// A link to a closed question opens it.
+function openTarget() {
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target?.tagName === 'DETAILS') target.open = true;
+}
+addEventListener('hashchange', openTarget);
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  const target = link && document.getElementById(link.getAttribute('href').slice(1));
+  if (target?.tagName === 'DETAILS') target.open = true;
+});
+
 // ---- Downloads.
 
 // Chrome says "macOS", Safari says "MacIntel"; an iPad also claims to be a Mac, but has touch points.
 const onMac = /mac/i.test(navigator.userAgentData?.platform ?? navigator.platform) && navigator.maxTouchPoints < 2;
 
 // ---- Start.
+
+const backdrop = createBackdrop($('#backdrop'), () => !state.paused && !calm.matches);
+drawCalendar($('#month'), $('#days'));
+$('#dock-day').textContent = String(new Date().getDate());
+openTarget();
 
 if (SITE.notarised) for (const step of document.querySelectorAll('[data-unnotarised]')) step.remove();
 
@@ -318,7 +379,8 @@ new IntersectionObserver(([entry]) => {
   run();
 }).observe(screen);
 document.addEventListener('visibilitychange', run);
-document.fonts?.ready.then(arrange);
+document.fonts?.ready.then(placeMenu);
+for (const hour of ['day', 'night']) new Image().src = `assets/wallpaper-${hour}.svg`;
 loadSheet('assets/atlas.png').then((image) => (sheet = image)).catch(() => {});
 fetchReleases().then((found) => showDownloads(found, onMac));
 run();
