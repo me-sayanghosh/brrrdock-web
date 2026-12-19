@@ -12,7 +12,9 @@ npm test    # the snow, the friends, the banners and the release list
 
 On GitHub: Settings → Pages → Deploy from a branch → `main`, `/ (root)`. The repository has to be public
 (or the account on a paid plan). The address is then `https://me-sayanghosh.github.io/brrrdock-web/`.
-If it lives somewhere else, change `og:image` in `index.html`.
+If it lives somewhere else, change the `og:` and `twitter:` addresses in each `index.html`.
+
+The logo, favicon and share image are drawn by `brand/render.swift` in the app repository; copy its `brand/files` here when they change.
 
 ## Downloads and releases
 
