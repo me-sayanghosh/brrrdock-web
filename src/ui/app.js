@@ -81,8 +81,8 @@ export function createApp(root, app) {
     return el('label', { class: 'knob' }, el('span', {}, label), input, output);
   };
 
-  const chips = (label, options, value, choose, { disabled = false } = {}) =>
-    el('div', { class: 'chips', role: 'group', 'aria-label': label }, ...options.map(([id, name]) =>
+  const chips = (label, options, value, choose, { disabled = false, even = false } = {}) =>
+    el('div', { class: even ? 'chips even' : 'chips', role: 'group', 'aria-label': label }, ...options.map(([id, name]) =>
       el('button', {
         type: 'button', class: 'chip', 'data-key': `${label}-${id}`, disabled, 'aria-pressed': String(id === value),
         onclick: () => {
@@ -217,8 +217,8 @@ export function createApp(root, app) {
         el('div', { class: 'column' },
           panel('Your meetings',
             toggle('Santa announces your meetings', meetings.on, (on) => app.setMeetings(on)),
-            el('div', { class: 'line' }, el('span', { class: 'label' }, 'Warn me'),
-              chips('Warn me', [1, 2, 5, 10, 15].map((m) => [m, `${m} min`]), meetings.lead, (m) => (meetings.lead = m), { disabled: !meetings.on })),
+            el('div', { class: 'line stacked' }, el('span', { class: 'label' }, 'Warn me'),
+              chips('Warn me', [1, 2, 5, 10, 15].map((m) => [m, `${m} min`]), meetings.lead, (m) => (meetings.lead = m), { disabled: !meetings.on, even: true })),
             toggle("Show the meeting's name", meetings.titles, (on) => (meetings.titles = on), { disabled: !meetings.on }),
             add,
             meetings.events.length
@@ -350,7 +350,7 @@ export function createApp(root, app) {
               return swatch('style', id, label, canvas);
             }))),
             panel('Movement',
-              chips('Pattern', [['steady', 'Steady'], ['twinkle', 'Twinkle'], ['chase', 'Chase'], ['alternate', 'Alternate'], ['fade', 'Slow fade']], lights.pattern, pick('lights', 'pattern'), off),
+              chips('Pattern', [['steady', 'Steady'], ['twinkle', 'Twinkle'], ['chase', 'Chase'], ['alternate', 'Alternate'], ['fade', 'Slow fade']], lights.pattern, pick('lights', 'pattern'), { ...off, even: true }),
               slider('Blink speed', 'lights', 'speed', 0.2, 3, 0.1, times, off))),
           el('div', { class: 'column' },
             panel('Colours', el('div', { class: 'swatches' }, ...COLOURS.map(([id, label]) => {

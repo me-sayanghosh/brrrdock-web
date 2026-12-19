@@ -6,12 +6,14 @@ import { settingsFor } from '../engine/presets.js';
 const WIDTH = 220;
 const HEIGHT = 120;
 
+/** A mound of snow that thins to nothing at both ends. */
 function snowLine(ctx) {
   ctx.fillStyle = '#e8eef9';
   ctx.beginPath();
-  ctx.moveTo(0, HEIGHT);
-  for (let x = 0; x <= WIDTH; x += 5) ctx.lineTo(x, HEIGHT - 10 + Math.sin(x * 0.06) * 2.5);
-  ctx.lineTo(WIDTH, HEIGHT);
+  ctx.moveTo(8, HEIGHT - 3);
+  ctx.bezierCurveTo(50, HEIGHT - 17, 90, HEIGHT - 8, WIDTH / 2 + 14, HEIGHT - 12);
+  ctx.bezierCurveTo(WIDTH - 60, HEIGHT - 17, WIDTH - 30, HEIGHT - 9, WIDTH - 8, HEIGHT - 3);
+  ctx.bezierCurveTo(WIDTH - 60, HEIGHT + 1, 60, HEIGHT + 1, 8, HEIGHT - 3);
   ctx.fill();
 }
 

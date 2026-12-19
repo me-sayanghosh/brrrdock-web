@@ -295,7 +295,8 @@ function centre() {
   }
   const x = (screen.clientWidth - appWindowElement.offsetWidth) / 2;
   const spare = screen.clientHeight - appWindowElement.offsetHeight;
-  windows.move(appWindowElement, x, Math.min(70, spare / 2 + 8));
+  // Above the Dock, under the menu bar.
+  windows.move(appWindowElement, x, Math.max(34, Math.min(68, spare - 80)));
 }
 
 function arrange() {
@@ -356,7 +357,7 @@ function redraw() {
 }
 const redrawSoon = () => requestAnimationFrame(redraw);
 
-function frame(dt, time) {
+function frame(dt, time, elapsed = dt) {
   const settings = state.settings;
   const snow = { ...settings.snow };
   let lights = { ...settings.lights };
@@ -392,7 +393,8 @@ function frame(dt, time) {
     for (const id of field.piles.keys()) field.lay(id, id === FLOOR ? 12 : 9);
     seeded = true;
   }
-  stepTimer(dt);
+  // Clocks keep real time even when frames come slowly.
+  stepTimer(elapsed);
   friends.step(dt, company, ledges, field, size.width, size.height);
 
   // Off over a zoomed window if the visitor asked for that, as the app does over full screen.
@@ -470,9 +472,9 @@ let last = 0;
 let visible = true;
 let handle = 0;
 function tick(now) {
-  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  const elapsed = Math.min(1, Math.max(0, (now - last) / 1000) || 0);
   last = now;
-  frame(dt, now / 1000);
+  frame(Math.min(0.05, elapsed), now / 1000, elapsed);
   handle = requestAnimationFrame(tick);
 }
 /** Runs only while there is something to look at. */
@@ -547,8 +549,10 @@ document.addEventListener('click', (event) => {
   } else if (action === 'sweep') {
     for (const id of field.piles.keys()) field.lay(id, 0);
     redrawSoon();
-  } else if (action === 'penguins') app.toggle('friends', 'snowman');
-  else app[action]?.();
+  } else if (action === 'reopen') {
+    windows.open(notes);
+    if (!narrow.matches) windows.open(calendar);
+  } else app[action]?.();
 });
 
 // ---- The Mac's clock and calendar.
@@ -583,7 +587,8 @@ const sky = createShader(skyCanvas, SKY, {
     ['u_top', 'u_low', 'u_aurora', 'u_aurora2'].forEach((name, i) => set(name, ...shown[i]));
     set('u_pointer', mouse.x * ratio, (skyCanvas.clientHeight - mouse.y) * ratio);
     set('u_scroll', scrollY * ratio);
-    set('u_snow', 0.75);
+    // Thinner further down, where there is more to read.
+    set('u_snow', 0.75 - Math.min(0.4, scrollY / 2400));
   },
 });
 

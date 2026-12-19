@@ -66,12 +66,13 @@ void main() {
   }
 
   float aspect = u_res.x / u_res.y;
-  col += curtain(uv + vec2(0.0, -lift), 0.66, 1.0, u_aurora, u_aurora2) * 0.5;
-  col += curtain(uv + vec2(0.0, -lift), 0.76, 4.3, u_aurora2, u_aurora) * 0.26;
-  col += curtain(uv * vec2(1.4, 1.0) + vec2(0.0, -lift), 0.55, 8.9, u_aurora, u_aurora2) * 0.18;
+  col += curtain(uv + vec2(0.0, -lift), 0.66, 1.0, u_aurora, u_aurora2) * 0.95;
+  col += curtain(uv + vec2(0.0, -lift), 0.76, 4.3, u_aurora2, u_aurora) * 0.55;
+  col += curtain(uv * vec2(1.4, 1.0) + vec2(0.0, -lift), 0.55, 8.9, u_aurora, u_aurora2) * 0.4;
 
   // A full moon with its halo, high on the right.
-  vec2 moon = vec2(aspect - min(0.17, aspect * 0.12), 0.79 + lift);
+  // Clear of the headline on a wide screen, tucked into the corner on a narrow one.
+  vec2 moon = (aspect > 1.25 ? vec2(aspect - 0.1, 0.66) : (aspect > 0.6 ? vec2(aspect * 0.35, 0.918) : vec2(aspect * 0.66, 0.906))) + vec2(0.0, lift);
   float d = length(p - moon);
   float disc = smoothstep(0.047, 0.044, d);
   float crater = fbm((p - moon) * 70.0);
@@ -94,11 +95,11 @@ void main() {
     vec2 id = floor(g);
     vec2 f = fract(g) - 0.5;
     float here = hash(id + float(i) * 17.0);
-    if (here > 0.62) {
+    if (here > 0.86) {
       vec2 at = vec2(hash(id + 2.0), hash(id + 5.0)) - 0.5;
       float radius = mix(0.055, 0.12, depth) * (0.6 + 0.6 * hash(id + 9.0));
       float soft = mix(0.035, 0.11, depth * depth);
-      snow += smoothstep(radius + soft, max(0.0, radius - soft), length(f - at * 0.7)) * mix(0.8, 0.3, depth);
+      snow += smoothstep(radius + soft, max(0.0, radius - soft), length(f - at * 0.7)) * mix(0.7, 0.24, depth);
     }
   }
   col += vec3(0.86, 0.92, 1.0) * snow * u_snow;
@@ -112,48 +113,44 @@ void main() {
 export const FROST = `${HEAD}
 uniform vec4 u_touch[12];
 
-float crystals(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  float a = 8.0, b = 8.0;
-  for (int y = -1; y <= 1; y++) {
-    for (int x = -1; x <= 1; x++) {
-      vec2 g = vec2(float(x), float(y));
-      vec2 o = vec2(hash(i + g), hash(i + g + 41.0));
-      float d = length(g + o - f);
-      if (d < a) { b = a; a = d; } else if (d < b) { b = d; }
-    }
-  }
-  return b - a;
+// Ridged noise, bent by more noise: the feathers frost grows in.
+float feathers(vec2 p) {
+  vec2 bend = vec2(fbm(p * 1.7), fbm(p * 1.7 + 8.3));
+  vec2 q = p + bend * 1.35;
+  float a = 1.0 - abs(noise(q * vec2(1.0, 4.2)) * 2.0 - 1.0);
+  float b = 1.0 - abs(noise(q.yx * vec2(1.3, 5.0) + 21.0) * 2.0 - 1.0);
+  return max(pow(a, 7.0), pow(b, 7.0));
 }
 
 void main() {
   vec2 frag = gl_FragCoord.xy;
-  vec2 uv = frag / u_res;
-  vec2 p = frag / min(u_res.x, u_res.y);
+  float unit = min(u_res.x, u_res.y);
+  vec2 p = frag / unit;
 
-  // Thickest at the edges of the pane, as on a real window.
-  vec2 edge = min(uv, 1.0 - uv) * u_res / min(u_res.x, u_res.y);
-  float reach = min(edge.x, edge.y);
-  float creep = fbm(p * 5.0);
-  float ice = smoothstep(0.34, 0.0, reach - (creep - 0.5) * 0.34);
+  // Thick in the corners, thin along the sides, clear in the middle, as on a real window.
+  vec2 near = min(frag, u_res - frag) / unit;
+  float corner = smoothstep(0.62, 0.0, length(near));
+  float side = smoothstep(0.17, 0.0, min(near.x, near.y));
+  float creep = fbm(p * 4.0) - 0.5;
+  float ice = clamp(max(corner, side) + creep * 0.7 * smoothstep(0.0, 0.3, max(corner, side)), 0.0, 1.0);
 
   float melt = 0.0;
   for (int i = 0; i < 12; i++) {
     vec4 t = u_touch[i];
     if (t.z <= 0.0) continue;
-    float d = length(frag - t.xy) / min(u_res.x, u_res.y);
+    float d = length(frag - t.xy) / unit;
     melt = max(melt, t.z * smoothstep(0.24, 0.04, d + (fbm(p * 14.0) - 0.5) * 0.09));
   }
 
-  float veins = 1.0 - smoothstep(0.0, 0.09, crystals(p * 9.0 + fbm(p * 8.0) * 1.6));
-  float fine = 1.0 - smoothstep(0.0, 0.12, crystals(p * 26.0 + fbm(p * 20.0)));
-  float grain = fbm(p * 38.0);
-  float frost = ice * (0.22 + veins * 0.36 + fine * 0.2 + grain * 0.22);
-  float mist = 0.05 + fbm(p * 3.0 + u_time * 0.01) * 0.06;
-  float alpha = clamp(frost + mist, 0.0, 0.86) * (1.0 - melt * 0.96);
-  float spark = step(0.985, hash(floor(frag / 2.0))) * ice * (0.5 + 0.5 * sin(u_time * 2.0 + hash(floor(frag / 2.0) + 4.0) * 30.0));
-  alpha = clamp(alpha + spark * 0.5 * (1.0 - melt), 0.0, 1.0);
-  vec3 tint = mix(vec3(0.66, 0.78, 0.98), vec3(0.96, 0.98, 1.0), veins * 0.7 + spark);
+  float plume = feathers(p * 6.0);
+  float needles = feathers(p * 17.0 + 5.0);
+  float grain = fbm(p * 42.0);
+  float frost = ice * (0.08 + plume * 0.44 + needles * 0.26 + grain * 0.14);
+  float mist = 0.015 + fbm(p * 3.0 + u_time * 0.01) * 0.035;
+  float alpha = clamp(frost + mist, 0.0, 0.82) * (1.0 - melt * 0.96);
+  float twinkle = step(0.988, hash(floor(frag / 2.0))) * ice * (0.5 + 0.5 * sin(u_time * 2.0 + hash(floor(frag / 2.0) + 4.0) * 30.0));
+  alpha = clamp(alpha + twinkle * 0.55 * (1.0 - melt), 0.0, 1.0);
+  vec3 tint = mix(vec3(0.7, 0.82, 1.0), vec3(0.97, 0.99, 1.0), clamp(plume + needles + twinkle, 0.0, 1.0));
   gl_FragColor = vec4(tint * alpha, alpha);
 }
 `;

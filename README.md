@@ -5,7 +5,7 @@ Plain HTML, CSS and JavaScript: no dependencies and no build step.
 
 ```sh
 npm start   # http://127.0.0.1:4173
-npm test    # the snow, the friends and the release list
+npm test    # the snow, the friends, the banners and the release list
 ```
 
 ## Publishing
@@ -33,7 +33,15 @@ builds are notarised, and the "Open Anyway" steps disappear from the page.
 
 | | |
 |---|---|
-| `index.html`, `styles.css` | the page |
-| `src/engine/` | the demo's snow, lights and characters, ported from the app |
-| `src/ui/` | the draggable windows, the settings window and the downloads |
+| `index.html` | the page |
+| `styles.css` | the page's own styles: sky, hero, features, questions and fireplace |
+| `mac.css` | the demo MacBook: lid and notch, menu bar, windows, the snowflake menu and the Dock |
+| `app.css` | the Brrrdock app window inside the demo |
+| `src/engine/` | the demo's snow, lights, characters and banners, ported from the app |
+| `src/ui/` | the snowflake menu, the app window, the draggable windows, the Dock and the downloads |
+| `src/fx/` | the three WebGL shaders (sky, frosted window, fire), the garland and the pointer effects |
+| `src/audio.js` | the chimes and sleigh bells, silent until the visitor turns sound on |
 | `assets/atlas.png` | the app's own character art, exported from it |
+
+The page's security policy blocks inline styles, so set them from script (`element.style`) or in a stylesheet,
+never with a `style` attribute. In the demo, one second of the Snow Timer stands for one minute.

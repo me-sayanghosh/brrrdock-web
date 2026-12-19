@@ -1,0 +1,150 @@
+/* The MacBook and its desktop. */
+.stage { position: relative; padding-top: 52px; }
+.hint { position: absolute; top: 8px; left: 0; margin: 0; padding-right: 54px; font: 15px/1.25 var(--display); font-variation-settings: "opsz" 18, "wght" 600, "wdth" 96; color: var(--gold); white-space: nowrap; }
+.hint svg { position: absolute; right: -6px; top: 8px; width: 56px; height: 44px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.macbook { width: min(1180px, 100%); margin: 0 auto; padding-inline: clamp(8px, 2.6vw, 36px); perspective: 2200px; }
+.lid { position: relative; z-index: 1; padding: clamp(7px, 1vw, 12px); border-radius: 22px 22px 8px 8px; background: #08090c; box-shadow: 0 0 0 1.5px #5d616b, 0 0 0 3px #1c1e24, inset 0 0 0 1px #1b1d23; transform-origin: 50% 100%; }
+.screen { position: relative; width: 100%; aspect-ratio: 16 / 10.2; min-height: 580px; overflow: hidden; border-radius: 11px 11px 3px 3px; background: #26478a; isolation: isolate; touch-action: pan-y; color: #1d1d1f; }
+.wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; user-select: none; }
+
+.base { position: relative; z-index: 2; height: 22px; margin: 0 calc(-1 * clamp(8px, 2.6vw, 36px)); border-radius: 3px 3px 26px 26px / 3px 3px 18px 18px; background: linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 6%, transparent 94%, rgb(0 0 0 / 0.35)), linear-gradient(#e4e7ec 0, #b9bec8 26%, #8a909c 62%, #4d525d 100%); box-shadow: inset 0 1px 0 #fff; }
+.base i { position: absolute; left: 50%; top: 0; width: 15%; height: 9px; translate: -50% 0; border-radius: 0 0 12px 12px; background: linear-gradient(#6f7480, #a9aeb9); box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.35); }
+.base::after { content: ""; position: absolute; left: 3%; right: 3%; top: 100%; height: 34px; background: radial-gradient(50% 100% at 50% 0, color-mix(in srgb, var(--mood) 55%, transparent), transparent); transition: background 0.8s; }
+
+/* The snow the Mac sits in. */
+.drift { height: 46px; margin: -12px calc(50% - 50vw) 0; pointer-events: none; }
+.drift svg { display: block; width: 100%; height: 100%; }
+.drift .back { fill: rgb(150 176 224 / 0.32); }
+.drift .front { fill: rgb(228 238 255 / 0.2); }
+
+.macbook.waking .lid { animation: open 1.5s cubic-bezier(0.22, 0.8, 0.24, 1) both; }
+.macbook.waking .screen { animation: wake 1.9s ease-in both; }
+@keyframes open { from { transform: rotateX(-82deg); } to { transform: rotateX(0); } }
+@keyframes wake { 0%, 45% { filter: brightness(0); } 100% { filter: brightness(1); } }
+
+/* A soft reflection that follows the pointer across the glass. */
+.glare { position: absolute; inset: 0; z-index: 45; pointer-events: none; opacity: 0; transition: opacity 0.35s; background: radial-gradient(420px circle at var(--x, 50%) var(--y, 30%), rgb(255 255 255 / 0.09), transparent 62%); }
+.screen:hover .glare { opacity: 1; }
+
+#snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+.paused { position: absolute; left: 50%; bottom: 88px; z-index: 34; translate: -50% 0; padding: 6px 14px; border-radius: 999px; background: rgb(10 12 20 / 0.8); color: #fff; font-size: 12.5px; white-space: nowrap; }
+
+.notch { position: absolute; left: 50%; top: 0; z-index: 44; width: 176px; height: 30px; translate: -50% 0; border-radius: 0 0 11px 11px; background: #08090c; }
+.notch::before, .notch::after { content: ""; position: absolute; top: 0; width: 7px; height: 7px; }
+.notch::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 6.5px, #08090c 7px); }
+.notch::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 6.5px, #08090c 7px); }
+.notch i { position: absolute; left: 50%; top: 9px; width: 9px; height: 9px; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 36% 36%, #5d7fb8 0 1px, #16223c 2.5px, #07090f 4px); box-shadow: 0 0 0 1.5px #15171d; }
+
+.menubar { position: absolute; inset: 0 0 auto 0; height: 30px; z-index: 40; display: flex; align-items: center; gap: 4px; padding: 0 8px; font-size: 13px; color: #fff; background: rgb(12 18 38 / 0.5); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); white-space: nowrap; text-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
+.menu-app, .menu-item, #clock { padding: 2px 8px; border-radius: 5px; cursor: default; }
+.menu-app:hover, .menu-item:hover, #clock:hover { background: rgb(255 255 255 / 0.2); }
+.menu-app { font-weight: 700; }
+.menu-space { flex: 1; }
+#snowflake { display: inline-flex; align-items: center; gap: 5px; height: 22px; min-width: 30px; justify-content: center; margin-right: 6px; padding: 0 6px; border: 0; border-radius: 5px; background: rgb(255 255 255 / 0.14); color: #fff; box-shadow: 0 0 0 0 rgb(255 201 107 / 0.8); animation: beckon 2.6s ease-out 2.4s 3; }
+#snowflake:hover, #snowflake[aria-expanded="true"] { background: rgb(255 255 255 / 0.34); }
+#snowflake svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; transition: rotate 0.5s; }
+#snowflake:hover svg { rotate: 60deg; }
+#timer-badge { font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; }
+@keyframes beckon { 0% { box-shadow: 0 0 0 0 rgb(255 201 107 / 0.9); } 60%, 100% { box-shadow: 0 0 0 11px rgb(255 201 107 / 0); } }
+.status { width: auto; height: 13px; flex: none; margin: 0 5px; }
+
+/* Windows. */
+.win { position: absolute; left: 0; top: 0; background: #fff; border-radius: 12px; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.34), 0 22px 54px rgb(4 10 26 / 0.5); }
+.notes { width: 330px; background: #fffdf4; }
+.calendar { width: 306px; }
+.titlebar { display: flex; align-items: center; height: 32px; padding: 0 12px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px 12px 0 0; }
+.titlebar:active { cursor: grabbing; }
+.titlebar:focus-visible, .win :focus-visible { outline-color: #0a7aff; outline-offset: -2px; }
+.traffic { display: flex; gap: 8px; width: 52px; }
+.traffic button { position: relative; width: 12px; height: 12px; padding: 0; border: 0; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2); }
+.traffic button:nth-child(2) { background: #febc2e; }
+.traffic button:nth-child(3) { background: #28c840; }
+.traffic button::after { position: absolute; inset: 0; display: grid; place-items: center; font: 700 10px/1 var(--body); color: rgb(0 0 0 / 0.55); opacity: 0; content: "×"; }
+.traffic button:nth-child(2)::after { content: "−"; }
+.traffic button:nth-child(3)::after { content: "+"; }
+.traffic:hover button::after, .traffic button:focus-visible::after { opacity: 1; }
+.win.inactive:not(:hover) .traffic button { background: #c9c9ce; }
+.title { flex: 1; text-align: center; margin-right: 52px; font-size: 12.5px; font-weight: 600; color: #5b5b60; }
+.win .body { padding: 6px 20px 18px; }
+.win .body h2 { font: 700 19px var(--body); letter-spacing: -0.01em; margin-bottom: 10px; }
+.win.arriving { animation: arrive 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.win.leaving { animation: leave 0.14s ease-in forwards; }
+.win.minimising { animation: minimise 0.3s ease-in forwards; }
+@keyframes arrive { from { opacity: 0; scale: 0.9; } }
+@keyframes leave { to { opacity: 0; scale: 0.94; } }
+@keyframes minimise { to { opacity: 0; scale: 0.15; translate: 0 420px; } }
+.win.zoomed { transform: none !important; left: 0; top: 30px; width: 100% !important; height: calc(100% - 30px) !important; border-radius: 0; }
+/* Keeps the traffic lights clear of the string lights. */
+.win.zoomed { box-sizing: border-box; padding-top: 28px; }
+.appwin.zoomed .titlebar { top: 28px; }
+
+.todo { list-style: none; margin: 0 0 10px; padding: 0; font-size: 13.5px; }
+.todo label { display: flex; align-items: center; gap: 9px; min-height: 26px; padding-inline: 4px; margin-inline: -4px; border-radius: 6px; cursor: pointer; }
+.todo label:hover { background: rgb(240 180 41 / 0.14); }
+.todo input { appearance: none; -webkit-appearance: none; flex: none; width: 15px; height: 15px; margin: 0; border-radius: 50%; border: 1.5px solid #b9b6ab; cursor: pointer; }
+.todo input:checked { border: 4.5px solid #f0b429; }
+.todo input:checked + span { color: #8d8a80; text-decoration: line-through; }
+.soft-button { background: rgb(0 0 0 / 0.07); border: 0; border-radius: 7px; padding: 5px 12px; font-size: 12.5px; font-weight: 600; color: #1d1d1f; transition: background 0.15s; }
+.soft-button:hover { background: rgb(0 0 0 / 0.14); }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 3px; text-align: center; font-size: 12.5px; }
+.days b { font-size: 10px; font-weight: 600; color: #76767c; padding-bottom: 4px; }
+.days span { display: grid; place-items: center; width: 26px; height: 26px; margin-inline: auto; border-radius: 50%; }
+.days span:hover { background: #ececf0; }
+.days .today { background: #1d1d1f; color: #fff; }
+.days .christmas { background: #d63a34; color: #fff; }
+.next { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e6e6ea; font-size: 12.5px; color: #5b5b60; }
+
+/* The menu that drops from the snowflake. */
+.menu { position: absolute; top: 31px; left: 0; z-index: 42; width: 272px; max-height: calc(100% - 40px); padding: 5px; border-radius: 10px; background: rgb(38 40 48 / 0.93); color: #f2f3f7; font-size: 13px; line-height: 1.3; box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.22), 0 18px 46px rgb(0 0 0 / 0.5); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); animation: drop 0.14s ease-out; }
+.menu:focus { outline: none; }
+@keyframes drop { from { opacity: 0; translate: 0 -5px; } }
+.menu-row { display: flex; align-items: center; width: 100%; gap: 8px; min-height: 22px; padding: 2px 9px 2px 24px; border: 0; border-radius: 5px; background: none; text-align: left; }
+.menu-row span { flex: 1; }
+.menu-row kbd { font: 12px var(--body); color: #9ea2b0; }
+.menu-row:focus, .menu-row:hover, .menu-row[aria-expanded="true"] { background: #0a6cff; color: #fff; outline: none; }
+.menu-row:focus kbd, .menu-row:hover kbd { color: #fff; }
+.menu-row .tick { position: absolute; left: 11px; width: 12px; height: 12px; stroke-width: 3; }
+.menu-row .more { width: 11px; height: 11px; }
+.menu-row.strong { font-weight: 600; }
+.menu-note { padding: 3px 9px 3px 24px; font-size: 12px; color: #9ea2b0; }
+.menu-rule { height: 1px; margin: 4px 9px; background: rgb(255 255 255 / 0.13); }
+.has-sub { position: relative; }
+.submenu { position: absolute; left: calc(100% + 3px); top: -5px; width: 196px; padding: 5px; border-radius: 10px; background: rgb(38 40 48 / 0.98); box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.22), 0 18px 46px rgb(0 0 0 / 0.5); }
+.submenu.flip { left: auto; right: calc(100% + 3px); }
+
+/* The Dock. */
+.dock { position: absolute; left: 50%; bottom: 8px; z-index: 33; display: flex; align-items: center; gap: 7px; height: 64px; padding: 0 9px; translate: -50% 0; transition: translate 0.45s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.dock::before { content: ""; position: absolute; inset: 0 calc(var(--grow, 0px) / -2); z-index: -1; border-radius: 19px; background: rgb(210 224 255 / 0.28); border: 1px solid rgb(255 255 255 / 0.34); box-shadow: 0 10px 30px rgb(4 10 26 / 0.35); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); transition: inset 0.12s ease-out; }
+.dock.away { translate: -50% calc(100% + 14px); }
+.dock-item { position: relative; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 11px; background: none; transform-origin: 50% 100%; transition: transform 0.12s ease-out; }
+.dock-item svg, .dock-item img { display: block; width: 100%; height: 100%; }
+.dock-item::after { content: attr(data-label); position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0; scale: calc(1 / var(--s, 1)); transform-origin: 50% 100%; padding: 4px 9px; border-radius: 6px; background: rgb(38 40 48 / 0.95); color: #fff; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; }
+.dock-item:hover::after, .dock-item:focus-visible::after { opacity: 1; }
+.dock-item:active { filter: brightness(0.75); }
+.dock-rule { width: 1px; height: 40px; background: rgb(255 255 255 / 0.45); }
+
+@media (max-width: 940px) {
+  .menu-item { display: none; }
+  .notes { width: min(310px, calc(100% - 24px)); }
+}
+
+@media (max-width: 760px) {
+  .hint { display: none; }
+  .stage { padding-top: 40px; }
+  .screen { aspect-ratio: auto; height: 560px; }
+  .macbook { padding-inline: 6px; }
+  .base { margin-inline: -6px; height: 14px; }
+  .base i { height: 6px; }
+  .lid { border-radius: 18px 18px 7px 7px; }
+  .notch { width: 108px; }
+  .menu-app, .status.extra, .dock-item.extra, .dock-rule, #clock { display: none; }
+  .menubar { justify-content: flex-end; }
+  .menu-space { display: none; }
+  #snowflake { margin-right: 4px; }
+  .submenu, .submenu.flip { position: static; width: auto; margin: 2px 0 4px 14px; background: rgb(255 255 255 / 0.06); box-shadow: none; }
+  .menu { overflow-y: auto; }
+  .dock { height: 52px; gap: 6px; padding: 0 8px; }
+  .dock::before { border-radius: 15px; }
+  .dock-item { width: 37px; height: 37px; }
+}

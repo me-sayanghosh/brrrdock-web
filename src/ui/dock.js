@@ -8,7 +8,10 @@ export function magnify(dock) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   const rest = () => {
-    for (const item of items) item.style.transform = '';
+    for (const item of items) {
+      item.style.transform = '';
+      item.style.removeProperty('--s');
+    }
     dock.style.setProperty('--grow', '0px');
   };
 
@@ -26,6 +29,7 @@ export function magnify(dock) {
     let before = 0;
     shown.forEach((item, i) => {
       item.style.transform = `translateX(${before + extra[i] / 2 - total / 2}px) scale(${sizes[i]})`;
+      item.style.setProperty('--s', sizes[i]);
       before += extra[i];
     });
     dock.style.setProperty('--grow', `${total}px`);
