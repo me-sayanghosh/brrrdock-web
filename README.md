@@ -10,9 +10,15 @@ npm test    # the snow, the friends, the banners and the release list
 
 ## Publishing
 
-On GitHub: Settings → Pages → Deploy from a branch → `main`, `/ (root)`. The repository has to be public
-(or the account on a paid plan). The address is then `https://me-sayanghosh.github.io/brrrdock-web/`.
-If it lives somewhere else, change the `og:` and `twitter:` addresses in each `index.html`.
+The site is on Cloudflare Pages at `https://brrrdock.pages.dev/`. After committing:
+
+```bash
+npm run deploy
+```
+
+It runs the tests, then uploads only the files a visitor needs (see `tools/deploy.sh`).
+GitHub Pages also serves a copy of `main`, at `https://me-sayanghosh.github.io/brrrdock-web/`.
+If the address changes, change the `og:` and `twitter:` addresses in each `index.html`.
 
 The logo, favicon and share image are drawn by `brand/render.swift` in the app repository; copy its `brand/files` here when they change.
 
