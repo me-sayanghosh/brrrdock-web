@@ -603,7 +603,7 @@ const macbook = $('#macbook');
 const stage = $('#stage');
 // Each letter is its own span, so the words can be drawn one after another.
 const words = $('#words text');
-if (narrow.matches) words.textContent = $('#hint .sr').textContent = 'Tap the snowflake';
+if (narrow.matches) words.textContent = $('#hint .sr').textContent = 'Tap the penguin';
 words.replaceChildren(...[...words.textContent].map((letter, i) => {
   const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
   span.textContent = letter;
