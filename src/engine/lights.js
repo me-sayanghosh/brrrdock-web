@@ -50,8 +50,36 @@ function halo(color) {
   return image;
 }
 
-export function drawLights(ctx, settings, width, top, time, pointer) {
+export function drawLights(ctx, settings, width, top, time, pointer, height = 0) {
   if (!settings.enabled) return;
+  if (settings.top !== false) drawString(ctx, settings, width, top, time, pointer, (p) => p);
+  if (!height) return;
+  // The other edges are the same string, turned to hang inwards.
+  if (settings.bottom) {
+    ctx.save();
+    ctx.translate(width, height);
+    ctx.rotate(Math.PI);
+    drawString(ctx, settings, width, 0, time, pointer, (p) => ({ x: width - p.x, y: height - p.y }));
+    ctx.restore();
+  }
+  if (settings.left) {
+    ctx.save();
+    ctx.translate(0, height);
+    ctx.rotate(-Math.PI / 2);
+    drawString(ctx, settings, height - top, 0, time, pointer, (p) => ({ x: p.y, y: height - p.x }));
+    ctx.restore();
+  }
+  if (settings.right) {
+    ctx.save();
+    ctx.translate(width, top);
+    ctx.rotate(Math.PI / 2);
+    drawString(ctx, settings, height - top, 0, time, pointer, (p) => ({ x: width - p.y, y: top + p.x }));
+    ctx.restore();
+  }
+}
+
+/** A swagged string along the x axis; `onScreen` says where a point of it really is, for the pointer. */
+function drawString(ctx, settings, width, top, time, pointer, onScreen) {
   const scale = settings.size;
   const spacing = Math.max(12, settings.spacing);
   const clock = time * settings.speed;
@@ -78,7 +106,8 @@ export function drawLights(ctx, settings, width, top, time, pointer) {
     const color = colors[index % colors.length];
     const tilt = HANGS.has(settings.style) ? 0 : ((index % 7) - 3) * 0.045;
     // Bulbs near the pointer fade, so they never hide what you are reaching for.
-    const fade = pointer ? Math.min(1, Math.max(0.12, (Math.hypot(anchor.x - pointer.x, anchor.y - pointer.y) - 30) / 80)) : 1;
+    const at = pointer && onScreen(anchor);
+    const fade = pointer ? Math.min(1, Math.max(0.12, (Math.hypot(at.x - pointer.x, at.y - pointer.y) - 30) / 80)) : 1;
     ctx.save();
     ctx.translate(anchor.x, anchor.y);
     ctx.rotate(tilt);

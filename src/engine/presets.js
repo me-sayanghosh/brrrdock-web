@@ -2,8 +2,8 @@
 
 const base = () => ({
   snow: { enabled: true, style: 'mixed', amount: 250, size: 3.5, speed: 1, wind: 0.15, gusts: true, opacity: 0.9, piles: true, pileDepth: 18, pointerSweeps: true, buildUp: 1 },
-  lights: { enabled: true, style: 'classic', palette: 'multicolor', pattern: 'twinkle', size: 1, spacing: 42, speed: 1, glow: 0.7, sag: 0.5 },
-  friends: { santa: true, santaEveryMinutes: 4, penguins: 3, snowman: true, tree: true, elves: true },
+  lights: { enabled: true, style: 'classic', palette: 'multicolor', pattern: 'twinkle', size: 1, spacing: 42, speed: 1, glow: 0.7, sag: 0.5, top: true, bottom: false, left: false, right: false },
+  friends: { santa: true, santaFlies: true, presents: true, santaEveryMinutes: 4, penguins: 3, snowman: true, tree: true, elves: true },
 });
 
 const scene = (name, summary, snow = {}, lights = {}, friends = {}) => {

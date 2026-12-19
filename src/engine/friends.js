@@ -26,9 +26,9 @@ export class Friends {
     return this.sleigh !== null;
   }
 
-  /** @param {{flying?: boolean, message?: string}} options */
-  sendSanta({ flying = false, message = '' } = {}) {
-    this.sleigh = { x: -200, y: null, team: null, flying: flying || message !== '', message: message.slice(0, 40), dropIn: between(1, 2.5) };
+  /** @param {{flying?: boolean, message?: string, altitude?: number}} options altitude is from the top, 0 to 1 */
+  sendSanta({ flying = false, message = '', altitude = 0.26 } = {}) {
+    this.sleigh = { x: -200, y: null, team: null, flying: flying || message !== '', message: message.slice(0, 40), altitude, dropIn: between(1, 2.5) };
   }
 
   dropPresent(width) {
@@ -122,7 +122,7 @@ export class Friends {
       this.nextVisit -= dt;
       if (this.nextVisit <= 0) {
         this.nextVisit = settings.santaEveryMinutes * 60;
-        this.sendSanta({ flying: Math.random() < 0.25 });
+        this.sendSanta({ flying: settings.santaFlies !== false && Math.random() < 0.25 });
       }
       return;
     }
@@ -130,7 +130,7 @@ export class Friends {
     s.x += (s.flying ? 190 : 150) * dt;
     const scale = width < 700 ? 0.8 : 1;
     if (s.flying) {
-      s.y = height * 0.26 + Math.sin(this.time * 1.6) * 14;
+      s.y = height * s.altitude + Math.sin(this.time * 1.6) * 14;
       s.team = TEAM.map(() => s.y);
     } else {
       // Each climbs onto the Dock as it gets there, so nobody cuts through it.
@@ -144,7 +144,7 @@ export class Friends {
       for (const ledge of ledges) if (ledge.id <= FLOOR && Math.abs(ledge.y - s.y) < 14) field.clear(ledge.id, s.x, 24, 0.9);
     }
     s.dropIn -= dt;
-    if (s.dropIn <= 0 && s.x > 40 && s.x < width - 80) {
+    if (settings.presents !== false && s.dropIn <= 0 && s.x > 40 && s.x < width - 80) {
       s.dropIn = between(2.5, 5);
       this.presents.push({ x: s.x, y: s.y - 40, vy: -80, color: Math.floor(Math.random() * 4), ledge: null, age: 0 });
     }
