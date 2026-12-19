@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-  <title>Brrrdock: snow and Christmas lights on your Mac</title>
-  <meta name="description" content="A menu bar app for Mac. Snow lands on your windows and Dock, lights hang along the top of the screen, and Santa drives past.">
+  <title>Brrrdock: Free Snow &amp; Christmas Lights App for Mac</title>
+  <meta name="description" content="Make it snow on your Mac. Brrrdock is a free menu bar app: snow settles on your windows and Dock, Christmas lights hang up top and Santa drives past.">
+  <link rel="canonical" href="https://brrrdock.pages.dev/">
+  <meta name="robots" content="max-image-preview:large">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Brrrdock: snow that lands on your Mac">
-  <meta property="og:description" content="Snow on your windows and Dock, Christmas lights and Santa, from your menu bar.">
+  <meta property="og:title" content="Brrrdock: Free Snow &amp; Christmas Lights App for Mac">
+  <meta property="og:description" content="Free for Mac: snow on your windows and Dock, Christmas lights and Santa, from your menu bar.">
   <meta property="og:site_name" content="Brrrdock">
   <meta property="og:url" content="https://brrrdock.pages.dev/">
   <meta property="og:image" content="https://brrrdock.pages.dev/assets/share.jpg">
@@ -20,6 +22,7 @@
   <meta name="theme-color" content="#07090f">
   <meta name="color-scheme" content="dark">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,6 +30,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mac.css">
   <script type="module" src="src/main.js"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://brrrdock.pages.dev/#website", "name": "Brrrdock", "url": "https://brrrdock.pages.dev/"}, {"@type": "SoftwareApplication", "@id": "https://brrrdock.pages.dev/#app", "name": "Brrrdock", "url": "https://brrrdock.pages.dev/", "description": "A free Mac menu bar app with snow that settles on your windows and Dock, Christmas lights, Santa and an Advent calendar.", "applicationCategory": "DesktopEnhancementApplication", "operatingSystem": "macOS 13 or later", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://brrrdock.pages.dev/#install", "image": "https://brrrdock.pages.dev/assets/icon-512.png", "screenshot": ["https://brrrdock.pages.dev/assets/shots/snow.jpg", "https://brrrdock.pages.dev/assets/shots/lights.jpg", "https://brrrdock.pages.dev/assets/shots/countdown.jpg"]}]}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -35,7 +39,7 @@
   <header class="top" id="top">
     <div class="bar">
       <a class="brand" href="#main">
-        <img src="assets/icon-256.png?v=2" alt="" width="28" height="28">
+        <img src="assets/icon-64.png" alt="" width="28" height="28">
         <span>Brrrdock</span>
       </a>
       <nav aria-label="Page">
@@ -55,7 +59,7 @@
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="headline">
       <h1 id="headline">Snow that lands <span>on your Mac.</span></h1>
-      <p class="lede">It settles on your windows and your Dock. Lights hang along the top, and Santa drives past.</p>
+      <p class="lede">A free Christmas app for Mac. Snow settles on your windows and Dock, lights hang along the top, and Santa drives past.</p>
       <div class="actions">
         <a class="button get" data-download="button" href="#install">Download for Mac</a>
         <button type="button" class="button quiet" data-do="menu">Try it here</button>
@@ -75,7 +79,7 @@
       <div class="macbook" id="macbook">
         <div class="lid" id="lid">
           <div class="screen" id="screen">
-            <img class="wallpaper" src="assets/wallpaper.jpg" alt="">
+            <img class="wallpaper" src="assets/wallpaper.jpg" alt="" fetchpriority="high">
 
             <div class="menubar">
               <span class="menu-app">Finder</span>
@@ -150,7 +154,7 @@
                 <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#2486e8"/><rect x="9" y="14" width="30" height="21" rx="4" fill="#fff"/><path d="m11 17 13 10 13-10" fill="none" stroke="#2486e8" stroke-width="2" stroke-linejoin="round"/></svg>
               </button>
               <button type="button" class="dock-item" data-label="Brrrdock" data-do="menu" aria-label="Brrrdock menu">
-                <img src="assets/icon-180.png" alt="" width="48" height="48">
+                <img src="assets/icon-128.png" alt="" width="48" height="48">
               </button>
               <span class="dock-rule"></span>
               <button type="button" class="dock-item" data-label="Sweep the snow away" data-do="sweep" aria-label="Bin: sweep the snow away">
@@ -234,6 +238,30 @@
         </div>
       </details>
       <details>
+        <summary>How do I make it snow on my Mac?</summary>
+        <div class="answer">
+          <p>Install Brrrdock and the snow starts falling on your desktop. See <a href="snow-on-mac/">how to make it snow on your Mac</a>.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Can I put Christmas lights on my Mac's screen?</summary>
+        <div class="answer">
+          <p>Yes. Brrrdock hangs them along any edge. See <a href="christmas-lights-mac/">Christmas lights for your Mac screen</a>.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Is Brrrdock free?</summary>
+        <div class="answer">
+          <p>Yes, it is free for now, with no account and no ads.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Is there a Christmas countdown?</summary>
+        <div class="answer">
+          <p>Yes, and an Advent calendar. See the <a href="christmas-countdown-mac/">Christmas countdown for Mac</a>.</p>
+        </div>
+      </details>
+      <details>
         <summary>What else can it do?</summary>
         <div class="answer">
           <ul>
@@ -287,6 +315,11 @@
   </dialog>
 
   <footer class="foot">
+    <nav aria-label="Guides">
+      <a href="snow-on-mac/">Snow on Mac</a>
+      <a href="christmas-lights-mac/">Christmas lights for Mac</a>
+      <a href="christmas-countdown-mac/">Christmas countdown for Mac</a>
+    </nav>
     <nav aria-label="Footer">
       <a href="#install">Install</a>
       <a href="#releases">Releases</a>

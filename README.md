@@ -22,7 +22,9 @@ Pushing to GitHub does not publish anything. `404.html` is the page for unknown 
 
 `install.sh` is the one-line installer the download buttons show. It takes the newest release's
 `Brrrdock.dmg` and checks it against `Brrrdock.dmg.sha256`, which the app's `scripts/release.sh` uploads.
-If the address changes, change the `og:` and `twitter:` addresses in each `index.html`.
+If the address changes, change it in each `index.html` (canonical, `og:`, `twitter:` and structured data),
+`sitemap.xml` and `robots.txt`. The home page's title, description and structured data say the app is free:
+change them when it is not.
 
 The logo, favicon and share image are drawn by `brand/render.swift` in the app repository; copy its `brand/files` here when they change.
 
@@ -50,6 +52,9 @@ builds are notarised, and the "Open Anyway" steps disappear from the page.
 | `mac.css` | the demo MacBook: lid and notch, menu bar, windows, the penguin menu, its panels and the Dock |
 | `src/engine/` | the demo's snow, lights, characters and banners, ported from the app |
 | `privacy/`, `terms/`, `support/` | the legal and help pages, plain HTML with `src/page.js` |
+| `snow-on-mac/`, `christmas-lights-mac/`, `christmas-countdown-mac/` | guide pages for people searching for one thing |
+| `sitemap.xml`, `robots.txt` | what search engines read; add new pages to the sitemap and to `tools/deploy.sh` |
+| `assets/shots/` | the guides' pictures, drawn by the app with `Brrrdock --snapshot` |
 | `src/ui/` | the penguin menu and its two panels, the draggable windows, the Dock and the downloads |
 | `src/fx/` | the one WebGL shader: a soft light and a little snow behind the page |
 | `src/audio.js` | the chimes and sleigh bells, silent until the visitor turns sound on |
