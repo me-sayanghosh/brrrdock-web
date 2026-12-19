@@ -1,12 +1,12 @@
 // The download buttons and the release list, filled in from what GitHub says.
-import { latestDownload, megabytes } from '../releases.js';
+import { releasesPage, megabytes } from '../releases.js';
 
 export function showDownloads(found, onMac, root = document) {
   const latest = found.releases?.[0];
   for (const link of root.querySelectorAll('[data-download]')) {
     const main = link.dataset.download === 'button';
     if (found.state !== 'none') {
-      link.href = latest?.url ?? latestDownload();
+      link.href = latest?.url ?? releasesPage();
       link.removeAttribute('aria-disabled');
       if (main) link.textContent = 'Download for Mac';
     } else if (main) {
@@ -28,7 +28,7 @@ function listReleases(found, list) {
   if (found.state !== 'ready') {
     list.textContent = found.state === 'none'
       ? 'No releases yet. The first one will appear here as soon as it is published.'
-      : 'GitHub could not be reached just now. The download button still points at the newest release.';
+      : 'GitHub could not be reached just now. The download button opens the list of releases there.';
     return;
   }
   const date = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long', year: 'numeric' });

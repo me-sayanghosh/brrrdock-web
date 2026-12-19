@@ -171,6 +171,9 @@ details[open] summary::after { transform: translateY(2px) rotate(225deg); }
 .doc li { margin-bottom: 8px; }
 .doc .updated { margin: 8px 0 26px; color: var(--muted); font-size: 14px; }
 .doc .summary { font-size: 1.15rem; color: var(--ink); }
+.lost { text-align: center; }
+.lost img { display: block; margin: 0 auto 18px; }
+.doc .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
 .doc code { padding: 2px 6px; border-radius: 6px; background: rgb(255 255 255 / 0.08); font-size: 0.9em; }
 
 /* A phone gets an ordinary top bar: there is no window wide enough for a notch to hang from. */

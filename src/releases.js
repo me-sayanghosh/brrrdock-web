@@ -1,7 +1,7 @@
 // What the download button and the release list show, read from the releases repository.
 import { SITE } from './config.js';
 
-export const latestDownload = (site = SITE) => `https://github.com/${site.releasesRepo}/releases/latest/download/${site.asset}`;
+export const releasesPage = (site = SITE) => `https://github.com/${site.releasesRepo}/releases`;
 
 /** GitHub's release list, down to what the page shows. Only releases that carry the app count. */
 export function toReleases(json, asset) {

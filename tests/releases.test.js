@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toReleases, fetchReleases, latestDownload, megabytes } from '../src/releases.js';
+import { toReleases, fetchReleases, releasesPage, megabytes } from '../src/releases.js';
 import { sleepsUntilChristmas, sleepsLabel } from '../src/ui/countdown.js';
 import { decemberFor } from '../src/ui/calendar.js';
 
@@ -32,8 +32,8 @@ test('says whether there is a release, none yet, or no way to tell', async () =>
   assert.equal((await fetchReleases(site, async () => { throw new Error('offline'); })).state, 'unknown');
 });
 
-test('the latest link never changes between releases', () => {
-  assert.equal(latestDownload(site), 'https://github.com/someone/app-releases/releases/latest/download/App.dmg');
+test('the releases page link, and file sizes', () => {
+  assert.equal(releasesPage(site), 'https://github.com/someone/app-releases/releases');
   assert.equal(megabytes(2_400_000), '2.4 MB');
 });
 

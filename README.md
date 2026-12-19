@@ -17,7 +17,8 @@ npm run deploy
 ```
 
 It runs the tests, then uploads only the files a visitor needs (see `tools/deploy.sh`).
-GitHub Pages also serves a copy of `main`, at `https://me-sayanghosh.github.io/brrrdock-web/`.
+Pushing to GitHub does not publish anything. `404.html` is the page for unknown addresses, and
+`_redirects` sends likely ones such as `/download` to the right place.
 If the address changes, change the `og:` and `twitter:` addresses in each `index.html`.
 
 The logo, favicon and share image are drawn by `brand/render.swift` in the app repository; copy its `brand/files` here when they change.

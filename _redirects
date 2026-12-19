@@ -1,0 +1,13 @@
+# Addresses people are likely to type or remember, sent to the page that has the answer.
+/download        /#install     302
+/download/       /#install     302
+/releases        /#releases    302
+/releases/       /#releases    302
+/help            /support/     302
+/help/           /support/     302
+/contact         /support/     302
+/contact/        /support/     302
+/privacy.html    /privacy/     301
+/privacy-policy  /privacy/     301
+/terms.html      /terms/       301
+/support.html    /support/     301
