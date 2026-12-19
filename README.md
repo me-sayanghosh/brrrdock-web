@@ -54,6 +54,7 @@ builds are notarised, and the "Open Anyway" steps disappear from the page.
 | `privacy/`, `terms/`, `support/` | the legal and help pages, plain HTML with `src/page.js` |
 | `snow-on-mac/`, `christmas-lights-mac/`, `christmas-countdown-mac/` | guide pages for people searching for one thing |
 | `sitemap.xml`, `robots.txt` | what search engines read; add new pages to the sitemap and to `tools/deploy.sh` |
+| `google*.html` | proves to Google Search Console that the site is yours; keep it published |
 | `assets/shots/` | the guides' pictures, drawn by the app with `Brrrdock --snapshot` |
 | `src/ui/` | the penguin menu and its two panels, the draggable windows, the Dock and the downloads |
 | `src/fx/` | the one WebGL shader: a soft light and a little snow behind the page |

@@ -11,3 +11,5 @@
 /privacy-policy  /privacy/     301
 /terms.html      /terms/       301
 /support.html    /support/     301
+# Google checks this file by its full name and may not follow the redirect that drops ".html".
+/googlef391fecfa8b776c3.html  /googlef391fecfa8b776c3  200
