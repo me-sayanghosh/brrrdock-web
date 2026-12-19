@@ -37,6 +37,7 @@ builds are notarised, and the "Open Anyway" steps disappear from the page.
 | `styles.css` | the page's own styles: bar, hero, scene tabs, features, questions and footer |
 | `mac.css` | the demo MacBook: lid and notch, menu bar, windows, the snowflake menu, its panels and the Dock |
 | `src/engine/` | the demo's snow, lights, characters and banners, ported from the app |
+| `privacy/`, `terms/`, `support/` | the legal and help pages, plain HTML with `src/page.js` |
 | `src/ui/` | the snowflake menu and its two panels, the draggable windows, the Dock and the downloads |
 | `src/fx/` | the one WebGL shader: a soft light and a little snow behind the page |
 | `src/audio.js` | the chimes and sleigh bells, silent until the visitor turns sound on |

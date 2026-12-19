@@ -67,12 +67,18 @@ let sheet = null;
 let pointer = null;
 let size = { width: 0, height: 0 };
 let seeded = false;
+/** How far the whole Mac is shrunk to fit: 1 except on phones. */
+let scale = 1;
 
 // ---- What the buttons do.
 
 const lookAtScreen = () => {
   const box = screen.getBoundingClientRect();
-  if (box.bottom < innerHeight * 0.5 || box.top > innerHeight * 0.4) screen.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+  const behavior = calm.matches ? 'auto' : 'smooth';
+  // On a phone the Mac goes to the top, where the menu sheet leaves it in view.
+  if (narrow.matches) {
+    if (box.top < 56 || box.top > innerHeight * 0.25) screen.scrollIntoView({ behavior, block: 'start' });
+  } else if (box.bottom < innerHeight * 0.5 || box.top > innerHeight * 0.4) screen.scrollIntoView({ behavior, block: 'center' });
 };
 /** Something is about to happen on the screen: show it, and let it move. */
 const perform = () => {
@@ -240,15 +246,10 @@ const menu = createMenu($('#menu'), $('#snowflake'), app);
 function arrange() {
   const width = screen.clientWidth;
   // The windows keep to the edges, so the wallpaper shows between them.
-  if (narrow.matches) {
-    calendar.hidden = true;
-    windows.move(notes, (width - notes.offsetWidth) / 2, 84);
-  } else {
-    windows.move(notes, 18, 92);
-    windows.move(calendar, width - calendar.offsetWidth - 18, 120);
-    // Two windows would cover a mid-sized screen; the Dock still opens this one.
-    if (width < 840) calendar.hidden = true;
-  }
+  windows.move(notes, 18, 92);
+  windows.move(calendar, width - calendar.offsetWidth - 18, 120);
+  // Two windows would cover a mid-sized screen; the Dock still opens this one.
+  if (width < 840) calendar.hidden = true;
   placeHint();
   menu.place();
 }
@@ -261,12 +262,33 @@ function placeHint() {
   const middle = button.left - stage.left + button.width / 2;
   hint.style.left = `${Math.max(0, middle - hint.offsetWidth + 6)}px`;
   const ring = $('#ring');
-  ring.style.left = `${middle - 26}px`;
-  ring.style.top = `${button.top - stage.top + button.height / 2 - 20}px`;
+  const circle = ring.getBoundingClientRect();
+  ring.style.left = `${middle - circle.width / 2}px`;
+  ring.style.top = `${button.top - stage.top + button.height / 2 - circle.height / 2}px`;
+}
+
+/** On phones the Mac keeps its desktop size and is scaled to the width there is. */
+function fit() {
+  const mac = $('#macbook');
+  scale = narrow.matches ? $('#stage').clientWidth / mac.offsetWidth : 1;
+  mac.style.setProperty('--k', String(scale));
+  // A scaled box still takes its full height in the page: give the rest back.
+  mac.style.marginBottom = narrow.matches ? `${mac.offsetHeight * (scale - 1)}px` : '';
+}
+
+/** The menu and the panel leave the shrunken screen on phones, to be full-size sheets. */
+function seatSheets() {
+  for (const box of [$('#menu'), $('#prompt')]) {
+    box.classList.toggle('sheet', narrow.matches);
+    const home = narrow.matches ? document.body : screen;
+    if (box.parentElement !== home) home.insertBefore(box, narrow.matches ? null : canvas);
+  }
 }
 
 function resize() {
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
+  seatSheets();
+  fit();
+  const ratio = Math.min(2, (window.devicePixelRatio || 1) * scale);
   size = { width: screen.clientWidth, height: screen.clientHeight };
   canvas.width = Math.round(size.width * ratio);
   canvas.height = Math.round(size.height * ratio);
@@ -280,12 +302,12 @@ function resize() {
 function currentLedges() {
   const origin = screen.getBoundingClientRect();
   const r = dock.getBoundingClientRect();
-  const top = r.top - origin.top;
+  const top = (r.top - origin.top) / scale;
   return computeLedges({
     width: size.width,
     height: size.height,
     windows: windows.rects(),
-    dock: top < size.height - 3 ? { x0: r.left - origin.left, x1: r.right - origin.left, y: top, bottom: r.bottom - origin.top } : null,
+    dock: top < size.height - 3 ? { x0: (r.left - origin.left) / scale, x1: (r.right - origin.left) / scale, y: top, bottom: (r.bottom - origin.top) / scale } : null,
     // Paused, snow rides along: clumps shaken loose would hang in mid-air.
     dragged: windows.dragged && !state.paused,
   });
@@ -424,7 +446,7 @@ function run() {
 let shake = { x: 0, way: 0, turns: [] };
 screen.addEventListener('pointermove', (event) => {
   const origin = screen.getBoundingClientRect();
-  pointer = { x: event.clientX - origin.left, y: event.clientY - origin.top };
+  pointer = { x: (event.clientX - origin.left) / scale, y: (event.clientY - origin.top) / scale };
   screen.style.setProperty('--x', `${pointer.x}px`);
   screen.style.setProperty('--y', `${pointer.y}px`);
   const moved = event.clientX - shake.x;
@@ -440,13 +462,21 @@ screen.addEventListener('pointermove', (event) => {
 });
 screen.addEventListener('pointerleave', () => (pointer = null));
 screen.addEventListener('click', (event) => {
-  if (event.target.closest('.win, .menu, .prompt, .dock, .menubar')) return;
+  if (event.target.closest('.win, .menu, .prompt, .dock, .menubar, .tap')) return;
   const origin = screen.getBoundingClientRect();
-  friends.click(event.clientX - origin.left, event.clientY - origin.top);
+  friends.click((event.clientX - origin.left) / scale, (event.clientY - origin.top) / scale);
 });
 // The menu closes on a click anywhere else.
 document.addEventListener('pointerdown', (event) => {
+  // A sheet's backdrop is the body itself: that closes on the click, so nothing underneath gets the tap.
+  if (narrow.matches && event.target === document.body) return;
   if (menu.isOpen && !event.target.closest('#menu, #snowflake')) menu.close();
+});
+
+document.addEventListener('click', (event) => {
+  if (!narrow.matches || event.target !== document.body) return;
+  menu.close();
+  prompt.close();
 });
 
 document.addEventListener('keydown', (event) => {
@@ -474,7 +504,7 @@ document.addEventListener('click', (event) => {
     redrawSoon();
   } else if (action === 'reopen') {
     windows.open(notes);
-    if (!narrow.matches) windows.open(calendar);
+    windows.open(calendar);
   } else app[action]?.();
 });
 
@@ -554,12 +584,18 @@ openTarget();
 
 resize();
 let resizing = 0;
-new ResizeObserver(() => {
+const watcher = new ResizeObserver(() => {
   clearTimeout(resizing);
   resizing = setTimeout(() => {
-    if (screen.clientWidth !== size.width || screen.clientHeight !== size.height) resize();
+    const before = scale;
+    fit();
+    if (screen.clientWidth !== size.width || screen.clientHeight !== size.height || scale !== before) resize();
+    else placeHint();
   }, 120);
-}).observe(screen);
+});
+watcher.observe(screen);
+watcher.observe($('#stage'));
+narrow.addEventListener('change', resize);
 
 // The lid opens once, then everything is measured where it came to rest.
 const macbook = $('#macbook');
@@ -567,6 +603,7 @@ const macbook = $('#macbook');
 const stage = $('#stage');
 // Each letter is its own span, so the words can be drawn one after another.
 const words = $('#words text');
+if (narrow.matches) words.textContent = $('#hint .sr').textContent = 'Tap the snowflake';
 words.replaceChildren(...[...words.textContent].map((letter, i) => {
   const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
   span.textContent = letter;

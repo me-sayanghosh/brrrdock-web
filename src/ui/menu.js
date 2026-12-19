@@ -76,7 +76,7 @@ export function createMenu(root, button, app) {
       row.setAttribute('aria-expanded', 'true');
       // Open to the side there is room on.
       sub.classList.remove('flip');
-      if (sub.getBoundingClientRect().right > root.closest('.screen').getBoundingClientRect().right - 4) sub.classList.add('flip');
+      if (!root.classList.contains('sheet') && sub.getBoundingClientRect().right > root.closest('.screen').getBoundingClientRect().right - 4) sub.classList.add('flip');
     };
     row.addEventListener('pointerenter', () => {
       open();
@@ -117,7 +117,9 @@ export function createMenu(root, button, app) {
 
   /** The menu hangs from the snowflake. */
   function place() {
-    if (root.hidden) return;
+    // As a sheet on a phone it is placed by the stylesheet.
+    if (root.classList.contains('sheet')) root.style.left = '';
+    if (root.hidden || root.classList.contains('sheet')) return;
     const screen = root.closest('.screen');
     const origin = screen.getBoundingClientRect();
     const at = button.getBoundingClientRect();

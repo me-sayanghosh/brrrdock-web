@@ -87,11 +87,13 @@ export function createWindows(screen, elements, moved = () => {}) {
     /** Window rectangles in screen coordinates, front to back, for those on the screen. */
     rects() {
       const origin = screen.getBoundingClientRect();
+      // On a phone the whole Mac is scaled down; the snow works in its unscaled size.
+      const k = origin.width / screen.offsetWidth || 1;
       return order
         .filter((el) => !el.hidden && !el.classList.contains('minimising') && !el.classList.contains('leaving'))
         .map((el) => {
           const r = el.getBoundingClientRect();
-          return { id: Number(el.dataset.window), x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height, full: el.classList.contains('zoomed') };
+          return { id: Number(el.dataset.window), x: (r.left - origin.left) / k, y: (r.top - origin.top) / k, w: r.width / k, h: r.height / k, full: el.classList.contains('zoomed') };
         });
     },
   };
