@@ -19,6 +19,9 @@ npm run deploy
 It runs the tests, then uploads only the files a visitor needs (see `tools/deploy.sh`).
 Pushing to GitHub does not publish anything. `404.html` is the page for unknown addresses, and
 `_redirects` sends likely ones such as `/download` to the right place.
+
+`install.sh` is the one-line installer the download buttons show. It takes the newest release's
+`Brrrdock.dmg` and checks it against `Brrrdock.dmg.sha256`, which the app's `scripts/release.sh` uploads.
 If the address changes, change the `og:` and `twitter:` addresses in each `index.html`.
 
 The logo, favicon and share image are drawn by `brand/render.swift` in the app repository; copy its `brand/files` here when they change.

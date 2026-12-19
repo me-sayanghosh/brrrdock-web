@@ -159,6 +159,25 @@ details[open] summary::after { transform: translateY(2px) rotate(225deg); }
   .foot { margin-top: 90px; }
 }
 
+/* The install pop-up. */
+html:has(.installer[open]) { overflow: hidden; }
+.installer { width: min(540px, 100% - 28px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 18px; background: var(--panel); color: var(--ink); box-shadow: 0 30px 80px rgb(0 0 0 / 0.6); }
+.installer::backdrop { background: rgb(3 5 10 / 0.72); }
+.installer-body { position: relative; padding: 28px 28px 22px; font-size: 14.5px; color: #c6cad8; }
+.installer h2 { margin-bottom: 8px; padding-right: 40px; font-size: 1.8rem; color: var(--ink); }
+.installer ol { margin: 0 0 18px; padding-left: 20px; }
+.installer li { margin-bottom: 6px; }
+.installer strong { color: var(--ink); font-weight: 600; }
+.installer a { color: var(--ink); }
+.installer-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.08); font-size: 20px; line-height: 1; }
+.installer-close:hover { background: rgb(255 255 255 / 0.15); }
+.installer-phone { color: var(--gold); }
+.command { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 8px 8px 8px 14px; border: 1px solid var(--rule); border-radius: 12px; background: #05070c; }
+.command code { flex: 1; min-width: 0; padding: 6px 0; background: none; border-radius: 0; font-size: 13px; line-height: 1.5; color: var(--ink); }
+.command .button { flex: none; min-width: 92px; }
+.installer-note, .installer-file { font-size: 13px; color: var(--muted); }
+.installer-file { margin: 0; padding-top: 14px; border-top: 1px solid var(--rule); }
+
 /* The privacy, terms and support pages. */
 .legal { min-height: 100vh; background: radial-gradient(900px 520px at 50% 0, #142258, transparent 70%) no-repeat, var(--night); }
 .legal .top nav a[aria-current="page"] { color: var(--ink); background: rgb(255 255 255 / 0.1); }

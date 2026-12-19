@@ -222,6 +222,9 @@
       <details id="install">
         <summary>How do I install it?</summary>
         <div class="answer">
+          <p>Paste this into Terminal. It installs the newest version and opens it:</p>
+          <p><code>curl -fsSL https://brrrdock.pages.dev/install.sh | sh</code></p>
+          <p>Or use the .dmg file:</p>
           <ol>
             <li><strong>Open the download</strong> and drag Brrrdock into your Applications folder.</li>
             <li data-unnotarised><strong>Open Brrrdock once.</strong> macOS stops it, because this build is not yet notarised by Apple.</li>
@@ -261,6 +264,27 @@
       <p class="fine" data-download-note>For macOS 13 or later, Apple silicon and Intel.</p>
     </section>
   </main>
+
+  <dialog class="installer" id="installer" aria-labelledby="installer-title">
+    <div class="installer-body">
+      <button type="button" class="installer-close" data-close aria-label="Close">×</button>
+      <h2 id="installer-title">Install Brrrdock</h2>
+      <p>One command downloads the newest version, checks that it arrived intact and installs it.</p>
+      <p class="installer-phone" data-not-mac hidden>You are not on a Mac. Open this page on your Mac to install it.</p>
+      <ol>
+        <li><strong>Open Terminal.</strong> Press ⌘ Space, type Terminal and press Return.</li>
+        <li><strong>Paste the command</strong> and press Return.</li>
+        <li><strong>Look for the penguin</strong> in your menu bar. Brrrdock opens by itself.</li>
+      </ol>
+      <div class="command">
+        <code data-command tabindex="0">curl -fsSL https://brrrdock.pages.dev/install.sh | sh</code>
+        <button type="button" class="button small get" data-copy autofocus>Copy</button>
+      </div>
+      <p class="sr" role="status"></p>
+      <p class="installer-note" data-unnotarised>Installed this way, macOS does not stop the app with “Not Opened”. Apple has not checked Brrrdock, so <a href="install.sh" target="_blank" rel="noopener">read the script</a> first if you like.</p>
+      <p class="installer-file">Prefer a file? <a data-dmg href="https://github.com/me-sayanghosh/brrrdock-releases/releases">Download the .dmg</a><span data-unnotarised>, then allow it under System Settings, Privacy &amp; Security, Open Anyway</span>.</p>
+    </div>
+  </dialog>
 
   <footer class="foot">
     <nav aria-label="Footer">

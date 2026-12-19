@@ -16,6 +16,8 @@ export function showDownloads(found, onMac, root = document) {
       link.textContent = 'Download coming soon';
     }
   }
+  const file = root.querySelector('[data-dmg]');
+  if (file) file.href = latest?.url ?? releasesPage();
   const parts = [];
   if (found.state === 'none') parts.push('The first release is not published yet.');
   else if (latest) parts.push(`Version ${latest.version}, ${megabytes(latest.size)}.`);

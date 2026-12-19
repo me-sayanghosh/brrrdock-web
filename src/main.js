@@ -17,6 +17,7 @@ import { SKY } from './fx/shaders.js';
 import { setSound, sleighBells } from './audio.js';
 import { fetchReleases } from './releases.js';
 import { showDownloads } from './ui/downloads.js';
+import { createInstaller } from './ui/install.js';
 import { SITE } from './config.js';
 
 const MENU_BAR = 30;
@@ -641,5 +642,6 @@ loadSheet('assets/atlas.png').then((image) => {
   sheet = image;
   redraw();
 }).catch(() => {});
+createInstaller($('#installer'), onMac);
 fetchReleases().then((found) => showDownloads(found, onMac));
 run();

@@ -1,0 +1,3 @@
+# Shown as text in the browser, so people can read the installer before they run it.
+/install.sh
+  Content-Type: text/plain; charset=utf-8
