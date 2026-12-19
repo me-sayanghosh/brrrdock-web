@@ -160,7 +160,7 @@ details[open] summary::after { transform: translateY(2px) rotate(225deg); }
 }
 
 /* The privacy, terms and support pages. */
-.legal { background: radial-gradient(900px 520px at 50% 0, #142258, transparent 70%) no-repeat, var(--night); }
+.legal { min-height: 100vh; background: radial-gradient(900px 520px at 50% 0, #142258, transparent 70%) no-repeat, var(--night); }
 .legal .top nav a[aria-current="page"] { color: var(--ink); background: rgb(255 255 255 / 0.1); }
 .doc { width: min(680px, 100% - 44px); margin: 0 auto; padding-top: 142px; color: #c6cad8; overflow-wrap: break-word; }
 .doc h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); color: var(--ink); }
