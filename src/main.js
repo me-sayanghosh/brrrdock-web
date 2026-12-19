@@ -260,6 +260,9 @@ function placeHint() {
   const hint = $('#hint');
   const middle = button.left - stage.left + button.width / 2;
   hint.style.left = `${Math.max(0, middle - hint.offsetWidth + 6)}px`;
+  const ring = $('#ring');
+  ring.style.left = `${middle - 26}px`;
+  ring.style.top = `${button.top - stage.top + button.height / 2 - 20}px`;
 }
 
 function resize() {
@@ -562,20 +565,33 @@ new ResizeObserver(() => {
 const macbook = $('#macbook');
 // The hint points at the snowflake once there is an open Mac to point at.
 const stage = $('#stage');
+// Each letter is its own span, so the words can be drawn one after another.
+const words = $('#words text');
+words.replaceChildren(...[...words.textContent].map((letter, i) => {
+  const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+  span.textContent = letter;
+  span.style.animationDelay = `${i * 75}ms`;
+  return span;
+}));
+/** Waits for the handwriting font, so the words are measured and drawn in it. */
+const writeHint = () => Promise.resolve(document.fonts?.load('500 20px Caveat')).catch(() => {}).then(() => {
+  $('#words').setAttribute('width', String(Math.ceil(words.getComputedTextLength()) + 4));
+  placeHint();
+  stage.classList.add('write');
+});
 if (!calm.matches && scrollY < 40) {
   macbook.classList.add('waking');
-  stage.classList.add('waiting');
   const settle = () => {
     if (!macbook.classList.contains('waking')) return;
     macbook.classList.remove('waking');
-    stage.classList.replace('waiting', 'awake');
+    writeHint();
     seeded = false;
     arrange();
   };
   $('#lid').addEventListener('animationend', (event) => event.animationName === 'wake' && settle());
   setTimeout(settle, 2200);
 } else {
-  stage.classList.add('awake');
+  writeHint();
 }
 
 new IntersectionObserver(([entry]) => {

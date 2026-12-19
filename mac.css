@@ -1,7 +1,12 @@
 /* The MacBook and its desktop. */
 .stage { position: relative; padding-top: 68px; }
-.hint { position: absolute; top: 26px; left: 0; margin: 0; padding-right: 52px; font: 14px/1.25 var(--display); font-variation-settings: "opsz" 18, "wght" 560, "wdth" 96; color: #c9cee0; white-space: nowrap; }
-.hint svg { position: absolute; right: -6px; top: 7px; width: 52px; height: 40px; overflow: visible; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hint { position: absolute; top: 28px; left: 0; margin: 0; padding-right: 40px; line-height: 0; }
+.hint svg, .ring { overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hint .words { fill: #eef1fa; stroke: #eef1fa; stroke-width: 0.35; font: 500 20px "Caveat", cursive; }
+.hint .arrow { position: absolute; right: -4px; top: 9px; width: 40px; height: 32px; stroke: var(--gold); stroke-width: 2; }
+.ring { position: absolute; z-index: 6; width: 52px; height: 40px; pointer-events: none; stroke: var(--gold); stroke-width: 1.5; transition: opacity 0.2s; }
+/* The ring would sit over the open menu. */
+.stage:has(#snowflake[aria-expanded="true"]) .ring { opacity: 0; }
 
 .macbook { width: min(1100px, 100%); margin: 0 auto; padding-inline: clamp(0px, 1.6vw, 22px); perspective: 2200px; }
 .lid { position: relative; z-index: 1; padding: clamp(6px, 0.8vw, 9px); border-radius: 20px 20px 6px 6px; background: #050608; box-shadow: 0 0 0 1px #343946, 0 50px 110px -20px rgb(0 0 0 / 0.75); transform-origin: 50% 100%; }
@@ -19,16 +24,17 @@
 @keyframes open { from { transform: rotateX(-82deg); } to { transform: rotateX(0); } }
 @keyframes wake { 0%, 45% { filter: brightness(0); } 100% { filter: brightness(1); } }
 
-/* The pointer to the snowflake waits for the lid, then writes itself in and draws its arrow there. */
-.stage.waiting .hint { opacity: 0; }
-.stage.awake .hint { animation: hint-in 0.5s ease-out both; }
-.stage.awake .hint path { stroke-dasharray: 1 1; animation: draw 0.7s cubic-bezier(0.5, 0, 0.2, 1) 0.35s both; }
-.stage.awake .hint path + path { animation-duration: 0.25s; animation-delay: 1.02s; }
-.stage.awake .hint svg { animation: nudge 0.9s ease-in-out 1.35s 3; }
-.stage.awake #snowflake { animation: pop 0.55s ease-out 1.25s, beckon 1.8s ease-out 1.25s 3; }
-@keyframes hint-in { from { opacity: 0; translate: -12px 6px; } }
-@keyframes draw { 0% { stroke-dashoffset: 1; opacity: 0; } 4% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
-@keyframes nudge { 50% { translate: 3px 4px; } }
+/* Once the lid is open the words draw themselves letter by letter, then the arrow, then a ring round the snowflake. */
+.stage:not(.write) .hint, .stage:not(.write) .ring { visibility: hidden; }
+.stage.write .words tspan { stroke-dasharray: 90; animation: letter 0.55s ease-in-out both; }
+.stage.write .hint path, .stage.write .ring path { stroke-dasharray: 1 1; animation: stroke 0.45s ease-in-out 1.85s both; }
+.stage.write .hint path + path { animation-duration: 0.2s; animation-delay: 2.28s; }
+.stage.write .ring path { animation-delay: 2.45s; }
+.stage.write .hint .arrow { animation: nudge 0.9s ease-in-out 2.9s 3; }
+.stage.write #snowflake { animation: pop 0.55s ease-out 2.9s, beckon 1.8s ease-out 2.9s 3; }
+@keyframes letter { 0% { stroke-dashoffset: 90; stroke-opacity: 0; fill-opacity: 0; } 5% { stroke-opacity: 1; } 55% { fill-opacity: 0; } 100% { stroke-dashoffset: 0; fill-opacity: 1; } }
+@keyframes stroke { 0% { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
+@keyframes nudge { 50% { translate: 2px 3px; } }
 @keyframes pop { 40% { scale: 1.35; } }
 
 /* A soft reflection that follows the pointer across the glass. */

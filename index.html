@@ -16,7 +16,7 @@
   <link rel="icon" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Caveat:wght@500&display=swap">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mac.css">
   <script type="module" src="src/main.js"></script>
@@ -58,9 +58,12 @@
 
     <div class="stage" id="stage">
       <noscript><p class="fine">The Mac below is a live demo and needs JavaScript.</p></noscript>
-      <p class="hint" id="hint">Click the snowflake
-        <svg viewBox="0 0 56 44" aria-hidden="true"><path pathLength="1" d="M2 8c22-6 42 2 44 30"/><path pathLength="1" d="M37 29l9 10 7-12"/></svg>
+      <p class="hint" id="hint">
+        <span class="sr">Click the snowflake</span>
+        <svg class="words" id="words" height="28" aria-hidden="true"><text x="2" y="20">Click the snowflake</text></svg>
+        <svg class="arrow" id="arrow" viewBox="0 0 56 44" aria-hidden="true"><path pathLength="1" d="M2 8c22-6 42 2 44 30"/><path pathLength="1" d="M37 29l9 10 7-12"/></svg>
       </p>
+      <svg class="ring" id="ring" viewBox="0 0 52 40" aria-hidden="true"><path pathLength="1" d="M31 5C17 1 4 8 4 20C4 32 19 37 32 35C45 33 50 25 48 17C46 8 33 3 20 8"/></svg>
 
       <div class="macbook" id="macbook">
         <div class="lid" id="lid">
