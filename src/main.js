@@ -12,11 +12,8 @@ import { createMenu } from './ui/menu.js';
 import { magnify } from './ui/dock.js';
 import { drawCalendar } from './ui/calendar.js';
 import { sleepsUntilChristmas, sleepsLabel } from './ui/countdown.js';
-import { drawCards } from './ui/features.js';
 import { createShader } from './fx/gl.js';
-import { SKY, FROST, FIRE } from './fx/shaders.js';
-import { createGarland } from './fx/garland.js';
-import { sparkTrail, magnetic, spotlight } from './fx/interact.js';
+import { SKY } from './fx/shaders.js';
 import { setSound, sleighBells } from './audio.js';
 import { fetchReleases } from './releases.js';
 import { showDownloads } from './ui/downloads.js';
@@ -38,16 +35,16 @@ const ctx = canvas.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 760px)');
 
-/** Each scene's hour on the Mac's wallpaper, and the colours of the sky around it. */
+/** Each scene's hour on the Mac's wallpaper, and the light it throws on the page. */
 const MOODS = {
-  'Classic Christmas': { wall: 'night', top: '#030817', low: '#12325a', aurora: '#19d98a', aurora2: '#3567ff' },
-  'Cozy Cabin': { wall: 'night', top: '#0e0711', low: '#3d1a17', aurora: '#ff9b30', aurora2: '#c4153a' },
-  'Winter Wonderland': { wall: 'day', top: '#061536', low: '#2c5d92', aurora: '#7fe4ff', aurora2: '#8f9bff' },
-  'Candy Cane': { wall: 'dusk', top: '#160619', low: '#561330', aurora: '#ff3a5c', aurora2: '#ffd4dc' },
-  Blizzard: { wall: 'day', top: '#111a2a', low: '#4a5d7c', aurora: '#8fb0d0', aurora2: '#dbe6f5' },
-  "Santa's Night": { wall: 'night', top: '#02030c', low: '#21154d', aurora: '#ffc23c', aurora2: '#7043ff' },
-  'Bauble Garland': { wall: 'dusk', top: '#04130f', low: '#0f4236', aurora: '#ffcc47', aurora2: '#17c98d' },
-  'Quiet Workday': { wall: 'day', top: '#0a1424', low: '#233f60', aurora: '#53bdb6', aurora2: '#7ea2cf' },
+  'Classic Christmas': { wall: 'night', glow: '#2f55c8' },
+  'Cozy Cabin': { wall: 'night', glow: '#a8521f' },
+  'Winter Wonderland': { wall: 'day', glow: '#3d8fc4' },
+  'Candy Cane': { wall: 'dusk', glow: '#b3284c' },
+  Blizzard: { wall: 'day', glow: '#5d6f8c' },
+  "Santa's Night": { wall: 'night', glow: '#5c3db8' },
+  'Bauble Garland': { wall: 'dusk', glow: '#127a5a' },
+  'Quiet Workday': { wall: 'day', glow: '#2f5577' },
 };
 
 const state = {
@@ -112,8 +109,7 @@ function showMood() {
   const mood = MOODS[state.scene];
   if (!mood) return;
   wallpaper.src = `assets/wallpaper-${mood.wall}.svg`;
-  target = skyColors(mood);
-  document.documentElement.style.setProperty('--mood', mood.aurora);
+  target = rgb(mood.glow);
   sky?.redraw();
 }
 
@@ -566,71 +562,34 @@ function showEvents() {
   $('#next-event').textContent = next ? `${next.title} at ${app.time(next.at)}` : 'No events today';
 }
 
-// ---- The sky, the window and the fire.
+// ---- The sky.
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-const skyColors = (mood) => ['top', 'low', 'aurora', 'aurora2'].map((key) => rgb(mood[key]));
-let target = skyColors(MOODS[state.scene]);
-const shown = target.map((c) => [...c]);
+let target = rgb(MOODS[state.scene].glow);
+const glow = [...target];
 let mouse = { x: -9999, y: -9999 };
 addEventListener('pointermove', (event) => (mouse = { x: event.clientX, y: event.clientY }), { passive: true });
 
 const skyCanvas = $('#sky');
 const sky = createShader(skyCanvas, SKY, {
-  scale: 0.5,
+  scale: 0.75,
   moving: () => !state.paused && !calm.matches,
   frame(set, dt) {
-    const ratio = skyCanvas.width / skyCanvas.clientWidth;
-    // Eases from one scene's colours to the next; at once when nothing is moving.
+    // Eases from one scene's light to the next; at once when nothing is moving.
     const ease = dt ? Math.min(1, dt * 2.5) : 1;
-    shown.forEach((colour, i) => colour.forEach((v, k) => (colour[k] = v + (target[i][k] - v) * ease)));
-    ['u_top', 'u_low', 'u_aurora', 'u_aurora2'].forEach((name, i) => set(name, ...shown[i]));
-    set('u_pointer', mouse.x * ratio, (skyCanvas.clientHeight - mouse.y) * ratio);
-    set('u_scroll', scrollY * ratio);
-    // Thinner further down, where there is more to read.
-    set('u_snow', 0.75 - Math.min(0.4, scrollY / 2400));
+    glow.forEach((v, k) => (glow[k] = v + (target[k] - v) * ease));
+    set('u_glow', ...glow);
+    set('u_ratio', skyCanvas.width / skyCanvas.clientWidth);
+    set('u_pointer', mouse.x, skyCanvas.clientHeight - mouse.y);
+    set('u_scroll', scrollY);
   },
 });
 
-const pane = $('#frost');
-if (pane) {
-  const touches = new Float32Array(48);
-  let at = 0;
-  let last2 = null;
-  pane.parentElement.addEventListener('pointermove', (event) => {
-    const box = pane.getBoundingClientRect();
-    const point = { x: event.clientX - box.left, y: event.clientY - box.top };
-    if (last2 && Math.hypot(point.x - last2.x, point.y - last2.y) < 34) return;
-    last2 = point;
-    const ratio = pane.width / box.width;
-    touches.set([point.x * ratio, (box.height - point.y) * ratio, 1, 0], at * 4);
-    at = (at + 1) % 12;
-  });
-  createShader(pane, FROST, {
-    scale: 0.6,
-    moving: () => !calm.matches,
-    frame(set, dt) {
-      // The ice comes back, slowly.
-      for (let i = 2; i < 48; i += 4) touches[i] = Math.max(0, touches[i] - dt * 0.32);
-      set('u_touch', touches);
-    },
-  });
-}
-
-let stoke = 0;
-let stoking = false;
-for (const warm of $$('[data-stoke]')) {
-  warm.addEventListener('pointerenter', () => (stoking = true));
-  warm.addEventListener('pointerleave', () => (stoking = false));
-}
-createShader($('#fire'), FIRE, {
-  scale: 0.7,
-  moving: () => !calm.matches,
-  frame(set, dt) {
-    stoke += ((stoking ? 1 : 0) - stoke) * Math.min(1, dt * 3);
-    set('u_stoke', stoke);
-  },
-});
+// The bar floats once the page has moved.
+const top = $('#top');
+const stuck = () => top.classList.toggle('stuck', scrollY > 8);
+addEventListener('scroll', stuck, { passive: true });
+stuck();
 
 // ---- Downloads.
 
@@ -639,11 +598,7 @@ const onMac = /mac/i.test(navigator.userAgentData?.platform ?? navigator.platfor
 
 // ---- Start.
 
-createGarland($('#garland'));
-sparkTrail($('#sparks'));
 magnify(dock);
-for (const element of $$('[data-magnetic]')) magnetic(element);
-for (const element of $$('[data-spotlight]')) spotlight(element);
 drawCalendar($('#month'), $('#days'));
 showEvents();
 $('#dock-day').textContent = String(new Date().getDate());
@@ -701,7 +656,6 @@ document.fonts?.ready.then(placeHint);
 for (const hour of ['day', 'dusk']) new Image().src = `assets/wallpaper-${hour}.svg`;
 loadSheet('assets/atlas.png').then((image) => {
   sheet = image;
-  drawCards($$('[data-card]'), sheet);
   redraw();
 }).catch(() => {});
 fetchReleases().then((found) => showDownloads(found, onMac));

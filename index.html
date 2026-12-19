@@ -11,7 +11,7 @@
   <meta property="og:description" content="Snow on your windows and Dock, Christmas lights and Santa, from your menu bar.">
   <meta property="og:image" content="https://me-sayanghosh.github.io/brrrdock-web/assets/app-home.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#030817">
+  <meta name="theme-color" content="#07090f">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -25,32 +25,33 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <canvas id="sky" aria-hidden="true"></canvas>
-  <canvas id="sparks" aria-hidden="true"></canvas>
-  <div id="garland" class="garland" aria-hidden="true"></div>
 
-  <header class="top">
-    <a class="brand" href="#main">
-      <img src="assets/icon-256.png" alt="" width="32" height="32">
-      <span>Brrrdock</span>
-    </a>
-    <nav aria-label="Page">
-      <a href="#features">Features</a>
-      <a href="#install">Install</a>
-      <a href="#releases">Releases</a>
-    </nav>
-    <button type="button" id="sound" class="sound" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15ZM10 21h4"/><path class="off" d="M3 3l18 18"/></svg>
-      <span>Sound off</span>
-    </button>
+  <header class="top" id="top">
+    <div class="bar">
+      <a class="brand" href="#main">
+        <img src="assets/icon-256.png" alt="" width="28" height="28">
+        <span>Brrrdock</span>
+      </a>
+      <nav aria-label="Page">
+        <a href="#features">Features</a>
+        <a href="#questions">Questions</a>
+        <a href="#releases">Releases</a>
+      </nav>
+      <button type="button" id="sound" class="sound" aria-pressed="false" title="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15ZM10 21h4"/><path class="off" d="M3 3l18 18"/></svg>
+        <span class="sr">Sound off</span>
+      </button>
+      <a class="button small" data-download="nav" href="#install">Download</a>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="headline">
-      <h1 id="headline">Snow that lands on your Mac.</h1>
-      <p class="lede">It settles on your windows and your Dock, lights hang along the top of the screen, and Santa drives past.</p>
+      <h1 id="headline">Snow that lands <span>on your Mac.</span></h1>
+      <p class="lede">It settles on your windows and your Dock. Lights hang along the top, and Santa drives past.</p>
       <div class="actions">
-        <a class="button" data-download="button" data-magnetic href="#install">Download for Mac</a>
-        <button type="button" class="button ghost" data-do="settings:home" data-magnetic>Open the app here</button>
+        <a class="button" data-download="button" href="#install">Download for Mac</a>
+        <button type="button" class="button quiet" data-do="settings:home">Try it here</button>
       </div>
       <p class="fine"><b id="sleeps">Counting the sleeps</b> <span data-download-note>For macOS 13 or later, Apple silicon and Intel.</span></p>
     </section>
@@ -157,52 +158,46 @@
         <div class="base" aria-hidden="true"><i></i></div>
       </div>
 
-      <div class="drift" aria-hidden="true">
-        <svg viewBox="0 0 1200 90" preserveAspectRatio="none"><path class="back" d="M0 62C110 30 220 52 330 44s170-26 290-10 190 30 290 8 200-20 290 14v32H0Z"/><path class="front" d="M0 78c90-22 190-2 300-8s180-28 300-12 170 6 290 0 200-30 310-2v34H0Z"/></svg>
-      </div>
-
-      <div class="baubles" role="group" aria-label="Scenes">
-        <button type="button" data-scene="Classic Christmas" aria-pressed="true"><i class="orb o1"></i><span>Classic Christmas</span></button>
-        <button type="button" data-scene="Cozy Cabin" aria-pressed="false"><i class="orb o2"></i><span>Cozy Cabin</span></button>
-        <button type="button" data-scene="Winter Wonderland" aria-pressed="false"><i class="orb o3"></i><span>Winter Wonderland</span></button>
-        <button type="button" data-scene="Candy Cane" aria-pressed="false"><i class="orb o4"></i><span>Candy Cane</span></button>
-        <button type="button" data-scene="Blizzard" aria-pressed="false"><i class="orb o5"></i><span>Blizzard</span></button>
-        <button type="button" data-scene="Santa's Night" aria-pressed="false"><i class="orb o6"></i><span>Santa's Night</span></button>
-        <button type="button" data-scene="Bauble Garland" aria-pressed="false"><i class="orb o7"></i><span>Bauble Garland</span></button>
-        <button type="button" data-scene="Quiet Workday" aria-pressed="false"><i class="orb o8"></i><span>Quiet Workday</span></button>
+      <div class="scenes" role="group" aria-label="Scenes">
+        <button type="button" data-scene="Classic Christmas" aria-pressed="true">Classic Christmas</button>
+        <button type="button" data-scene="Cozy Cabin" aria-pressed="false">Cozy Cabin</button>
+        <button type="button" data-scene="Winter Wonderland" aria-pressed="false">Winter Wonderland</button>
+        <button type="button" data-scene="Candy Cane" aria-pressed="false">Candy Cane</button>
+        <button type="button" data-scene="Blizzard" aria-pressed="false">Blizzard</button>
+        <button type="button" data-scene="Santa's Night" aria-pressed="false">Santa's Night</button>
+        <button type="button" data-scene="Bauble Garland" aria-pressed="false">Bauble Garland</button>
+        <button type="button" data-scene="Quiet Workday" aria-pressed="false">Quiet Workday</button>
       </div>
       <p class="under"><button type="button" id="pause" class="link-button">Pause the demo</button></p>
     </div>
 
-    <section class="gifts" id="features" aria-labelledby="gifts-title">
-      <h2 id="gifts-title">More under the tree</h2>
-      <p class="section-lede">Each one opens in the Mac above. Wipe the frost off the window with your pointer.</p>
-      <div class="pane">
-        <article class="card" data-card="post" data-spotlight>
-          <canvas aria-hidden="true"></canvas>
+    <section class="features" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">Snow is only the start. <span>Santa takes requests.</span></h2>
+      <div class="grid">
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5Z"/></svg>
           <h3>Santa's Post</h3>
           <p>Type a banner and he flies it, now or at a time you pick. He can announce your meetings too.</p>
           <button type="button" data-do="settings:post">Write a banner</button>
         </article>
-        <article class="card" data-card="timer" data-spotlight>
-          <canvas aria-hidden="true"></canvas>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M18.5 6.5 20 5"/></svg>
           <h3>Snow Timer</h3>
-          <p>Work while the snow gathers for 15 to 60 minutes. When it's deep, the elves sweep and you stop.</p>
+          <p>Work while the snow gathers. When it's deep, the elves sweep and you take a break.</p>
           <button type="button" data-do="settings:timer">Start snowing</button>
         </article>
-        <article class="card" data-card="advent" data-spotlight>
-          <canvas aria-hidden="true"></canvas>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9C9 9 7.5 7.8 7.5 6.2a1.9 1.9 0 0 1 2-1.9C11 4.3 12 6.5 12 9Zm0 0c3 0 4.500-1.200 4.500-2.800a1.900 1.900 0 0 0-2-1.900C13 4.3 12 6.5 12 9Z"/></svg>
           <h3>Advent Calendar</h3>
           <p>A door a day until Christmas Eve, each with a small surprise on your screen.</p>
           <button type="button" data-do="settings:advent">Open a door</button>
         </article>
-        <article class="card" data-card="lights" data-spotlight>
-          <canvas aria-hidden="true"></canvas>
+        <article>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4c5 3 13 3 18 0M12 6.3V8M9.7 8h4.6v3H9.7zM9.7 11C8 12.2 7.3 13.8 7.3 15.4c0 3 2.6 5.6 4.7 6.100 2.100-.5 4.700-3.100 4.700-6.100 0-1.600-.7-3.200-2.4-4.400"/></svg>
           <h3>Lights</h3>
           <p>Eight kinds of bulb, seven colour sets and five ways to blink, on any edge of the screen.</p>
           <button type="button" data-do="settings:lights">Change the lights</button>
         </article>
-        <canvas id="frost" aria-hidden="true"></canvas>
       </div>
       <ul class="promises">
         <li><b>Private.</b> No account. Your calendar is read only if you ask for meeting banners, and never leaves your Mac.</li>
@@ -211,7 +206,7 @@
       </ul>
     </section>
 
-    <section class="faq" aria-labelledby="faq-title">
+    <section class="faq" id="questions" aria-labelledby="faq-title">
       <h2 id="faq-title">Good to know</h2>
       <details>
         <summary>What is Brrrdock?</summary>
@@ -255,21 +250,10 @@
       </details>
     </section>
 
-    <section class="hearth" aria-labelledby="hearth-title">
-      <div class="fireplace">
-        <div class="mantel" aria-hidden="true">
-          <svg class="stocking s1" viewBox="0 0 60 84"><path class="sock" d="M15 14h26v36c12 4 17 13 12 22s-17 10-27 4S13 62 15 52Z"/><path class="heel" d="M16 62c6-3 12 0 14 6M45 62c6 1 9 5 9 8"/><rect class="cuff" x="11" y="4" width="34" height="14" rx="6"/></svg>
-          <svg class="stocking s2" viewBox="0 0 60 84"><path class="sock" d="M15 14h26v36c12 4 17 13 12 22s-17 10-27 4S13 62 15 52Z"/><path class="heel" d="M15 30h26M15 40h26"/><rect class="cuff" x="11" y="4" width="34" height="14" rx="6"/></svg>
-          <svg class="stocking s3" viewBox="0 0 60 84"><path class="sock" d="M15 14h26v36c12 4 17 13 12 22s-17 10-27 4S13 62 15 52Z"/><path class="heel" d="M28 29v16M20 37h16M22 31l12 12M34 31 22 43"/><rect class="cuff" x="11" y="4" width="34" height="14" rx="6"/></svg>
-        </div>
-        <div class="hearth-mouth" aria-hidden="true"><canvas id="fire"></canvas></div>
-      </div>
-      <div class="hearth-copy">
-        <h2 id="hearth-title">Put a winter on your Mac before the 25th.</h2>
-        <p>Download it, drag it to Applications and look for the snowflake.</p>
-        <a class="button" data-download="button" data-magnetic data-stoke href="#install">Download for Mac</a>
-        <p class="fine" data-download-note>For macOS 13 or later, Apple silicon and Intel.</p>
-      </div>
+    <section class="closing" aria-labelledby="closing-title">
+      <h2 id="closing-title">Put a winter on your Mac <span>before the 25th.</span></h2>
+      <a class="button" data-download="button" href="#install">Download for Mac</a>
+      <p class="fine" data-download-note>For macOS 13 or later, Apple silicon and Intel.</p>
     </section>
   </main>
 
