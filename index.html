@@ -19,7 +19,6 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mac.css">
-  <link rel="stylesheet" href="app.css">
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
@@ -41,17 +40,18 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15ZM10 21h4"/><path class="off" d="M3 3l18 18"/></svg>
         <span class="sr">Sound off</span>
       </button>
-      <a class="button small" data-download="nav" href="#install">Download</a>
+      <a class="button small get" data-download="nav" href="#install">Download</a>
     </div>
   </header>
+  <div class="frame" aria-hidden="true"></div>
 
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="headline">
       <h1 id="headline">Snow that lands <span>on your Mac.</span></h1>
       <p class="lede">It settles on your windows and your Dock. Lights hang along the top, and Santa drives past.</p>
       <div class="actions">
-        <a class="button" data-download="button" href="#install">Download for Mac</a>
-        <button type="button" class="button quiet" data-do="settings:home">Try it here</button>
+        <a class="button get" data-download="button" href="#install">Download for Mac</a>
+        <button type="button" class="button quiet" data-do="menu">Try it here</button>
       </div>
       <p class="fine"><b id="sleeps">Counting the sleeps</b> <span data-download-note>For macOS 13 or later, Apple silicon and Intel.</span></p>
     </section>
@@ -59,13 +59,13 @@
     <div class="stage" id="stage">
       <noscript><p class="fine">The Mac below is a live demo and needs JavaScript.</p></noscript>
       <p class="hint" id="hint">Click the snowflake
-        <svg viewBox="0 0 56 44" aria-hidden="true"><path d="M2 8c22-6 42 2 44 30M37 29l9 10 7-12"/></svg>
+        <svg viewBox="0 0 56 44" aria-hidden="true"><path pathLength="1" d="M2 8c22-6 42 2 44 30"/><path pathLength="1" d="M37 29l9 10 7-12"/></svg>
       </p>
 
       <div class="macbook" id="macbook">
         <div class="lid" id="lid">
           <div class="screen" id="screen">
-            <img class="wallpaper" id="wallpaper" src="assets/wallpaper-night.svg" alt="">
+            <img class="wallpaper" src="assets/wallpaper.jpg" alt="">
 
             <div class="menubar">
               <span class="menu-app">Finder</span>
@@ -116,15 +116,9 @@
               </div>
             </section>
 
-            <section class="win appwin" data-window="3" aria-label="Brrrdock settings" hidden>
-              <div class="titlebar" tabindex="0" role="group" aria-label="Brrrdock title bar. Drag, or move with the arrow keys.">
-                <span class="traffic"><button type="button" data-light="close" aria-label="Close Brrrdock"></button><button type="button" data-light="minimise" aria-label="Minimise Brrrdock"></button><button type="button" data-light="zoom" aria-label="Zoom Brrrdock"></button></span>
-              </div>
-              <div class="app-body"></div>
-            </section>
-
             <div class="menu" id="menu" role="menu" aria-label="Brrrdock" tabindex="-1" hidden></div>
 
+            <form class="prompt" id="prompt" role="dialog" hidden></form>
             <canvas id="snow" aria-hidden="true"></canvas>
             <div class="paused" id="paused" hidden>The demo is paused</div>
 
@@ -144,7 +138,7 @@
               <button type="button" class="dock-item" data-label="Mail" data-do="mail" aria-label="Mail">
                 <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#2486e8"/><rect x="9" y="14" width="30" height="21" rx="4" fill="#fff"/><path d="m11 17 13 10 13-10" fill="none" stroke="#2486e8" stroke-width="2" stroke-linejoin="round"/></svg>
               </button>
-              <button type="button" class="dock-item" data-label="Brrrdock" data-do="settings:home" aria-label="Open Brrrdock">
+              <button type="button" class="dock-item" data-label="Brrrdock" data-do="menu" aria-label="Brrrdock menu">
                 <img src="assets/icon-180.png" alt="" width="48" height="48">
               </button>
               <span class="dock-rule"></span>
@@ -178,25 +172,25 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5Z"/></svg>
           <h3>Santa's Post</h3>
           <p>Type a banner and he flies it, now or at a time you pick. He can announce your meetings too.</p>
-          <button type="button" data-do="settings:post">Write a banner</button>
+          <button type="button" data-do="banner">Write a banner</button>
         </article>
         <article>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M18.5 6.5 20 5"/></svg>
           <h3>Snow Timer</h3>
           <p>Work while the snow gathers. When it's deep, the elves sweep and you take a break.</p>
-          <button type="button" data-do="settings:timer">Start snowing</button>
+          <button type="button" data-do="timer">Start snowing</button>
         </article>
         <article>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9C9 9 7.5 7.8 7.5 6.2a1.9 1.9 0 0 1 2-1.9C11 4.3 12 6.5 12 9Zm0 0c3 0 4.500-1.200 4.500-2.800a1.900 1.900 0 0 0-2-1.900C13 4.3 12 6.5 12 9Z"/></svg>
           <h3>Advent Calendar</h3>
           <p>A door a day until Christmas Eve, each with a small surprise on your screen.</p>
-          <button type="button" data-do="settings:advent">Open a door</button>
+          <button type="button" data-do="openDoor">Open today's door</button>
         </article>
         <article>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4c5 3 13 3 18 0M12 6.3V8M9.7 8h4.6v3H9.7zM9.7 11C8 12.2 7.3 13.8 7.3 15.4c0 3 2.6 5.6 4.7 6.100 2.100-.5 4.700-3.100 4.700-6.100 0-1.600-.7-3.200-2.4-4.400"/></svg>
           <h3>Lights</h3>
           <p>Eight kinds of bulb, seven colour sets and five ways to blink, on any edge of the screen.</p>
-          <button type="button" data-do="settings:lights">Change the lights</button>
+          <button type="button" data-do="nextLights">Try the next bulb</button>
         </article>
       </div>
       <ul class="promises">
@@ -252,7 +246,7 @@
 
     <section class="closing" aria-labelledby="closing-title">
       <h2 id="closing-title">Put a winter on your Mac <span>before the 25th.</span></h2>
-      <a class="button" data-download="button" href="#install">Download for Mac</a>
+      <a class="button get" data-download="button" href="#install">Download for Mac</a>
       <p class="fine" data-download-note>For macOS 13 or later, Apple silicon and Intel.</p>
     </section>
   </main>

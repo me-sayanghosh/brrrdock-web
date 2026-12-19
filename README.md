@@ -35,14 +35,14 @@ builds are notarised, and the "Open Anyway" steps disappear from the page.
 |---|---|
 | `index.html` | the page |
 | `styles.css` | the page's own styles: bar, hero, scene tabs, features, questions and footer |
-| `mac.css` | the demo MacBook: lid and notch, menu bar, windows, the snowflake menu and the Dock |
-| `app.css` | the Brrrdock app window inside the demo |
+| `mac.css` | the demo MacBook: lid and notch, menu bar, windows, the snowflake menu, its panels and the Dock |
 | `src/engine/` | the demo's snow, lights, characters and banners, ported from the app |
-| `src/ui/` | the snowflake menu, the app window, the draggable windows, the Dock and the downloads |
+| `src/ui/` | the snowflake menu and its two panels, the draggable windows, the Dock and the downloads |
 | `src/fx/` | the one WebGL shader: a soft light and a little snow behind the page |
 | `src/audio.js` | the chimes and sleigh bells, silent until the visitor turns sound on |
 | `assets/atlas.png` | the app's own character art, exported from it |
-| `assets/wallpaper-*.svg` | the demo desktop's wallpapers, drawn by `tools/wallpaper.py` |
+| `assets/wallpaper.jpg` | the demo desktop's picture |
+| `assets/wallpaper-*.svg` | spare drawn wallpapers, from `tools/wallpaper.py` |
 
 The page's security policy blocks inline styles, so set them from script (`element.style`) or in a stylesheet,
 never with a `style` attribute. In the demo, one second of the Snow Timer stands for one minute.

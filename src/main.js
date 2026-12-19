@@ -5,9 +5,9 @@ import { drawLights } from './engine/lights.js';
 import { Friends } from './engine/friends.js';
 import { SCENES, settingsFor } from './engine/presets.js';
 import { loadSheet, flakeSprites } from './engine/sprites.js';
-import { countdownMessage, clockText, treat, TREATS, canOpenDoor, nextOccurrence, takeDue, meetingBanner } from './engine/events.js';
+import { countdownMessage, clockText, treat, meetingBanner } from './engine/events.js';
 import { createWindows } from './ui/windows.js';
-import { createApp } from './ui/app.js';
+import { createPrompt } from './ui/prompt.js';
 import { createMenu } from './ui/menu.js';
 import { magnify } from './ui/dock.js';
 import { drawCalendar } from './ui/calendar.js';
@@ -28,57 +28,45 @@ const canvas = $('#snow');
 const dock = $('#dock');
 const notes = $('.notes');
 const calendar = $('.calendar');
-const appWindowElement = $('.appwin');
-const wallpaper = $('#wallpaper');
 const ctx = canvas.getContext('2d');
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 760px)');
 
-/** Each scene's hour on the Mac's wallpaper, and the light it throws on the page. */
-const MOODS = {
-  'Classic Christmas': { wall: 'night', glow: '#2f55c8' },
-  'Cozy Cabin': { wall: 'night', glow: '#a8521f' },
-  'Winter Wonderland': { wall: 'day', glow: '#3d8fc4' },
-  'Candy Cane': { wall: 'dusk', glow: '#b3284c' },
-  Blizzard: { wall: 'day', glow: '#5d6f8c' },
-  "Santa's Night": { wall: 'night', glow: '#5c3db8' },
-  'Bauble Garland': { wall: 'dusk', glow: '#127a5a' },
-  'Quiet Workday': { wall: 'day', glow: '#2f5577' },
+/** The light each scene throws on the page. */
+const GLOWS = {
+  'Classic Christmas': '#2f55c8',
+  'Cozy Cabin': '#a8521f',
+  'Winter Wonderland': '#3d8fc4',
+  'Candy Cane': '#b3284c',
+  Blizzard: '#5d6f8c',
+  "Santa's Night": '#5c3db8',
+  'Bauble Garland': '#127a5a',
+  'Quiet Workday': '#2f5577',
 };
+const BULBS = ['classic', 'fairy', 'globe', 'star', 'icicle', 'cane', 'bauble', 'lantern'];
 
 const state = {
   scene: 'Classic Christmas',
   settings: settingsFor('Classic Christmas'),
-  saved: [],
-  dockHidden: false,
   paused: false,
   blizzard: 0,
   parade: 0,
   golden: 0,
   storm: 0,
   timer: null,
-  timerMinutes: 25,
-  breakAfter: false,
-  post: { message: '', time: inAnHour(), daily: false, scheduled: [] },
-  meetings: { on: false, lead: 5, titles: true, events: [], draft: '', when: '60' },
-  advent: { opened: new Set(), last: null },
-  mac: { quietInCalls: true, fullScreen: true, sounds: false, haptics: true, login: false, typingStorm: true, shakeToStir: true },
+  meetings: { on: false, lead: 5, events: [] },
+  mac: { sounds: false, typingStorm: true, shakeToStir: true },
 };
-
-function inAnHour() {
-  return new Date(Date.now() + 3_600_000).toTimeString().slice(0, 5);
-}
 
 const field = new SnowField();
 const friends = new Friends();
-const windows = createWindows(screen, [notes, calendar, appWindowElement], () => requestAnimationFrame(redraw));
+const windows = createWindows(screen, [notes, calendar], () => requestAnimationFrame(redraw));
 const sprites = flakeSprites();
 let sheet = null;
 let pointer = null;
 let size = { width: 0, height: 0 };
 let seeded = false;
-let nextId = 1;
 
 // ---- What the buttons do.
 
@@ -98,18 +86,13 @@ const needDrifts = () => {
   if (!(snow.enabled && snow.piles)) {
     snow.enabled = snow.piles = true;
     app.touched();
-    appWindow.render();
   }
   field.sync(currentLedges());
 };
 
-const everyScene = () => [...SCENES, ...state.saved];
-
 function showMood() {
-  const mood = MOODS[state.scene];
-  if (!mood) return;
-  wallpaper.src = `assets/wallpaper-${mood.wall}.svg`;
-  target = rgb(mood.glow);
+  if (!GLOWS[state.scene]) return;
+  target = rgb(GLOWS[state.scene]);
   sky?.redraw();
 }
 
@@ -119,21 +102,19 @@ function markScene() {
 
 const app = {
   state,
-  sheet: () => sheet,
   time: (ms) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(ms),
   useScene(name) {
-    const found = everyScene().find((s) => s.name === name);
+    const found = SCENES.find((s) => s.name === name);
     if (!found) return;
     state.scene = name;
     state.settings = structuredClone(found.settings);
     showMood();
     markScene();
-    appWindow.render();
     redrawSoon();
   },
   /** A setting changed by hand: it is no longer the scene it started as. */
   touched() {
-    const found = everyScene().find((s) => s.name === state.scene);
+    const found = SCENES.find((s) => s.name === state.scene);
     if (found && JSON.stringify(found.settings) !== JSON.stringify(state.settings)) {
       state.scene = '';
       markScene();
@@ -143,18 +124,13 @@ const app = {
   toggle(group, key) {
     state.settings[group][key] = !state.settings[group][key];
     app.touched();
-    appWindow.render();
   },
-  saveScene(name) {
-    if (!name || SCENES.some((s) => s.name === name)) return false;
-    state.saved = [...state.saved.filter((s) => s.name !== name), { name, summary: 'Your own scene.', settings: structuredClone(state.settings) }];
-    state.scene = name;
-    markScene();
-    return true;
-  },
-  deleteScene() {
-    state.saved = state.saved.filter((s) => s.name !== state.scene);
-    state.scene = '';
+  nextLights() {
+    perform();
+    const { lights } = state.settings;
+    lights.style = BULBS[(BULBS.indexOf(lights.style) + 1) % BULBS.length];
+    lights.enabled = true;
+    app.touched();
   },
   santa(options) {
     perform();
@@ -182,19 +158,17 @@ const app = {
     perform();
     state.blizzard = 7;
   },
-  startTimer(minutes, isBreak = false) {
-    if (!isBreak) perform();
+  startTimer(minutes) {
+    perform();
     needDrifts();
     // A minute passes in a second here.
-    state.timer = { minutes, left: minutes, isBreak };
+    state.timer = { minutes, left: minutes };
     field.lay(FLOOR, 0);
     field.lay(DOCK, 0);
-    appWindow.render();
     showBadge();
   },
   stopTimer() {
     state.timer = null;
-    appWindow.render();
     showBadge();
   },
   shake() {
@@ -208,12 +182,7 @@ const app = {
     state.paused = paused;
     $('#paused').hidden = !paused;
     $('#pause').textContent = paused ? 'Play the demo' : 'Pause the demo';
-    appWindow.render();
     run();
-  },
-  hideDock(hidden) {
-    state.dockHidden = hidden;
-    dock.classList.toggle('away', hidden);
   },
   setSounds(on) {
     state.mac.sounds = on;
@@ -224,39 +193,20 @@ const app = {
   },
   setMeetings(on) {
     state.meetings.on = on;
-    appWindow.render();
   },
   addEvent(title, seconds) {
+    perform();
     const { meetings } = state;
-    meetings.events = [...meetings.events, { id: nextId++, title, at: Date.now() + seconds * 1000 }].sort((a, b) => a.at - b.at).slice(-4);
+    meetings.events = [...meetings.events, { title, at: Date.now() + seconds * 1000 }].sort((a, b) => a.at - b.at).slice(-4);
     meetings.on = true;
-    meetings.draft = '';
-    appWindow.render();
     showEvents();
     everySecond();
   },
-  removeEvent(id) {
-    state.meetings.events = state.meetings.events.filter((e) => e.id !== id);
-    appWindow.render();
-    showEvents();
-  },
   nextMeeting: () => state.meetings.events.find((e) => !e.started),
-  schedule(text) {
-    const at = nextOccurrence(state.post.time);
-    if (!at || state.post.scheduled.length >= 12) return;
-    state.post.scheduled.push({ id: nextId++, text, at, daily: state.post.daily });
-    state.post.scheduled.sort((a, b) => a.at - b.at);
-  },
-  unschedule(id) {
-    state.post.scheduled = state.post.scheduled.filter((m) => m.id !== id);
-    appWindow.render();
-  },
-  openDoor(day) {
-    if (!canOpenDoor(day)) return;
-    const found = treat(day);
-    state.advent.opened.add(day);
-    state.advent.last = `Door ${day}: ${TREATS[found.kind].title}`;
-    appWindow.render();
+  /** Today's door of the advent calendar; outside December, any of them. */
+  openDoor() {
+    const now = new Date();
+    const found = treat(now.getMonth() === 11 ? Math.min(24, now.getDate()) : 1 + Math.floor(Math.random() * 24));
     if (found.kind === 'flight') app.fly(found.message);
     else if (found.kind === 'presents') for (let i = 0; i < 3; i++) app.present();
     else if (found.kind === 'blizzard') app.blizzard();
@@ -266,46 +216,39 @@ const app = {
       state[found.kind === 'penguinParade' ? 'parade' : 'golden'] = 9;
     }
   },
-  /** Opens the app's window at a page. */
-  settings(page = appWindow.page, { focus } = {}) {
-    menu.close();
+  banner() {
     lookAtScreen();
-    const wasClosed = !windows.isOpen(appWindowElement);
-    windows.open(appWindowElement);
-    if (wasClosed) centre();
-    appWindow.open(page);
-    if (focus) appWindow.focus(focus);
-    else appWindowElement.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
+    prompt.banner();
+  },
+  event() {
+    lookAtScreen();
+    prompt.event();
+  },
+  /** Opens the snowflake menu, for the buttons that point at it. */
+  menu() {
+    lookAtScreen();
+    prompt.close();
+    menu.open();
   },
 };
 
-const appWindow = createApp(appWindowElement, app);
+const prompt = createPrompt($('#prompt'), $('#snowflake'), app);
 const menu = createMenu($('#menu'), $('#snowflake'), app);
 
 // ---- Layout.
 
-function centre() {
-  if (narrow.matches) {
-    appWindowElement.classList.add('zoomed');
-    return;
-  }
-  const x = (screen.clientWidth - appWindowElement.offsetWidth) / 2;
-  const spare = screen.clientHeight - appWindowElement.offsetHeight;
-  // Above the Dock, under the menu bar.
-  windows.move(appWindowElement, x, Math.max(34, Math.min(68, spare - 80)));
-}
-
 function arrange() {
   const width = screen.clientWidth;
+  // The windows keep to the edges, so the wallpaper shows between them.
   if (narrow.matches) {
     calendar.hidden = true;
     windows.move(notes, (width - notes.offsetWidth) / 2, 84);
   } else {
-    const spare = width - notes.offsetWidth - calendar.offsetWidth;
-    windows.move(notes, spare * 0.13, 112);
-    windows.move(calendar, notes.offsetWidth + spare * 0.66, 164);
+    windows.move(notes, 18, 92);
+    windows.move(calendar, width - calendar.offsetWidth - 18, 120);
+    // Two windows would cover a mid-sized screen; the Dock still opens this one.
+    if (width < 840) calendar.hidden = true;
   }
-  if (windows.isOpen(appWindowElement)) centre();
   placeHint();
   menu.place();
 }
@@ -393,17 +336,12 @@ function frame(dt, time, elapsed = dt) {
   stepTimer(elapsed);
   friends.step(dt, company, ledges, field, size.width, size.height);
 
-  // Off over a zoomed window if the visitor asked for that, as the app does over full screen.
-  const away = !state.mac.fullScreen && windows.isZoomed();
   ctx.clearRect(0, 0, size.width, size.height);
-  if (!away) {
-    field.drawPiles(ctx, ledges, snow.opacity);
-    friends.draw(ctx, sheet, company, size.width, size.height, ledges);
-    if (snow.enabled) field.drawFlakes(ctx, snow, sprites);
-    drawLights(ctx, lights, size.width, MENU_BAR, time, pointer, size.height);
-    drawTimer();
-  }
-  appWindow.paint(dt, time);
+  field.drawPiles(ctx, ledges, snow.opacity);
+  friends.draw(ctx, sheet, company, size.width, size.height, ledges);
+  if (snow.enabled) field.drawFlakes(ctx, snow, sprites);
+  drawLights(ctx, lights, size.width, MENU_BAR, time, pointer, size.height);
+  drawTimer();
 }
 
 let lastSecond = -1;
@@ -412,20 +350,16 @@ function stepTimer(dt) {
   const timer = state.timer;
   if (!timer) return;
   timer.left -= dt;
-  const done = 1 - Math.max(0, timer.left) / timer.minutes;
-  if (!timer.isBreak) field.raise(FLOOR, done * 24);
-  appWindow.tick();
+  field.raise(FLOOR, (1 - Math.max(0, timer.left) / timer.minutes) * 24);
   if (Math.ceil(timer.left) !== lastSecond) {
     lastSecond = Math.ceil(timer.left);
     showBadge();
   }
   if (timer.left > 0) return;
   state.timer = null;
-  friends.sendSanta({ flying: true, message: timer.isBreak ? 'Break over. Back to it!' : 'Time for a break', altitude: 0.2 });
+  friends.sendSanta({ flying: true, message: 'Time for a break', altitude: 0.2 });
   sleighBells();
-  if (!timer.isBreak) friends.sendElves(currentLedges(), field, size.width);
-  if (!timer.isBreak && state.breakAfter) app.startTimer(5, true);
-  appWindow.render();
+  friends.sendElves(currentLedges(), field, size.width);
   showBadge();
 }
 
@@ -449,19 +383,16 @@ function drawTimer() {
   ctx.font = '700 14px -apple-system, BlinkMacSystemFont, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`${state.timer.isBreak ? 'Break' : 'Snow timer'}: ${Math.ceil(state.timer.left)} min left`, x, y + 1);
+  ctx.fillText(`Snow timer: ${Math.ceil(state.timer.left)} min left`, x, y + 1);
 }
 
-/** Banners that are waiting for their time. */
+/** Santa announces a meeting when its time comes. */
 function everySecond() {
-  if (state.paused || document.hidden || friends.santaIsOut) return;
-  const due = takeDue(state.post.scheduled);
-  const meeting = !due && state.meetings.on && meetingBanner(state.meetings.events, Date.now(), state.meetings.lead, state.meetings.titles);
-  const line = due?.text ?? meeting;
+  if (state.paused || document.hidden || friends.santaIsOut || !state.meetings.on) return;
+  const line = meetingBanner(state.meetings.events, Date.now(), state.meetings.lead, true);
   if (!line) return;
   friends.sendSanta({ flying: true, message: line, altitude: 0.2 });
   sleighBells();
-  appWindow.render();
 }
 
 let last = 0;
@@ -506,7 +437,7 @@ screen.addEventListener('pointermove', (event) => {
 });
 screen.addEventListener('pointerleave', () => (pointer = null));
 screen.addEventListener('click', (event) => {
-  if (event.target.closest('.win, .menu, .dock, .menubar')) return;
+  if (event.target.closest('.win, .menu, .prompt, .dock, .menubar')) return;
   const origin = screen.getBoundingClientRect();
   friends.click(event.clientX - origin.left, event.clientY - origin.top);
 });
@@ -525,24 +456,17 @@ document.addEventListener('keydown', (event) => {
 });
 
 $('#pause').addEventListener('click', () => app.setPaused(!state.paused));
-$('#sound').addEventListener('click', () => {
-  app.setSounds(!state.mac.sounds);
-  appWindow.render();
-});
+$('#sound').addEventListener('click', () => app.setSounds(!state.mac.sounds));
 for (const button of $$('[data-scene]')) button.addEventListener('click', () => app.useScene(button.dataset.scene));
 document.addEventListener('click', (event) => {
   const trigger = event.target.closest('[data-do]');
   if (!trigger) return;
   const [action, argument] = trigger.dataset.do.split(':');
-  if (action === 'settings') app.settings(argument);
-  else if (action === 'event') app.settings('post', { focus: 'event' });
-  else if (action === 'window') windows.open(argument === 'notes' ? notes : calendar);
-  else if (action === 'santa') app.santa({});
+  if (action === 'window') windows.open(argument === 'notes' ? notes : calendar);
+  else if (action === 'timer') app.startTimer(25);
   else if (action === 'mail') app.fly("You've got mail!");
-  else if (action === 'music') {
-    app.setSounds(!state.mac.sounds);
-    appWindow.render();
-  } else if (action === 'sweep') {
+  else if (action === 'music') app.setSounds(!state.mac.sounds);
+  else if (action === 'sweep') {
     for (const id of field.piles.keys()) field.lay(id, 0);
     redrawSoon();
   } else if (action === 'reopen') {
@@ -565,7 +489,7 @@ function showEvents() {
 // ---- The sky.
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-let target = rgb(MOODS[state.scene].glow);
+let target = rgb(GLOWS[state.scene]);
 const glow = [...target];
 let mouse = { x: -9999, y: -9999 };
 addEventListener('pointermove', (event) => (mouse = { x: event.clientX, y: event.clientY }), { passive: true });
@@ -587,7 +511,8 @@ const sky = createShader(skyCanvas, SKY, {
 
 // The bar floats once the page has moved.
 const top = $('#top');
-const stuck = () => top.classList.toggle('stuck', scrollY > 8);
+// Two thresholds, so it doesn't flicker between shapes when resting near the top.
+const stuck = () => top.classList.toggle('stuck', scrollY > (top.classList.contains('stuck') ? 8 : 36));
 addEventListener('scroll', stuck, { passive: true });
 stuck();
 
@@ -635,16 +560,22 @@ new ResizeObserver(() => {
 
 // The lid opens once, then everything is measured where it came to rest.
 const macbook = $('#macbook');
+// The hint points at the snowflake once there is an open Mac to point at.
+const stage = $('#stage');
 if (!calm.matches && scrollY < 40) {
   macbook.classList.add('waking');
+  stage.classList.add('waiting');
   const settle = () => {
     if (!macbook.classList.contains('waking')) return;
     macbook.classList.remove('waking');
+    stage.classList.replace('waiting', 'awake');
     seeded = false;
     arrange();
   };
-  $('#lid').addEventListener('animationend', (event) => event.target.id === 'lid' && settle());
+  $('#lid').addEventListener('animationend', (event) => event.animationName === 'wake' && settle());
   setTimeout(settle, 2200);
+} else {
+  stage.classList.add('awake');
 }
 
 new IntersectionObserver(([entry]) => {
@@ -653,7 +584,6 @@ new IntersectionObserver(([entry]) => {
 }).observe(screen);
 document.addEventListener('visibilitychange', run);
 document.fonts?.ready.then(placeHint);
-for (const hour of ['day', 'dusk']) new Image().src = `assets/wallpaper-${hour}.svg`;
 loadSheet('assets/atlas.png').then((image) => {
   sheet = image;
   redraw();

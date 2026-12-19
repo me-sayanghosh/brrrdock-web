@@ -8,13 +8,20 @@
   --berry: #d92d48;
   --berry-lit: #e9445d;
   --gold: #ffc96b;
+  /* The page is navy (hue 225°); downloads take its opposite on the wheel. */
+  --amber: #ffad33;
+  --amber-lit: #ffc061;
+  --spring: cubic-bezier(0.34, 1.3, 0.48, 1);
+  /* The notch: the radius of its inward curves, and the hairline that outlines it. */
+  --flare: 22px;
+  --edge: #353a47;
   --display: "Bricolage Grotesque", -apple-system, system-ui, sans-serif;
   --body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   --gutter: clamp(16px, 4vw, 40px);
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 body { position: relative; margin: 0; background: var(--night); color: var(--ink); font: 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
@@ -37,12 +44,27 @@ main:focus { outline: none; }
 /* A little snow behind everything, and what a browser without WebGL sees instead. */
 #sky { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; z-index: -1; pointer-events: none; background: radial-gradient(900px 520px at 50% 0, #142258, transparent 70%), var(--night); }
 
-.top, .hero, .stage, .features, .faq, .closing, .foot { width: min(1100px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.hero, .stage, .features, .faq, .closing, .foot { width: min(1100px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 
-/* The bar: part of the page at the top, a floating pill once it scrolls. */
-.top { position: sticky; top: 12px; z-index: 60; margin-top: 12px; }
-.bar { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 9px 0 14px; border: 1px solid transparent; border-radius: 999px; transition: background 0.25s, border-color 0.25s, box-shadow 0.25s; }
-.top.stuck .bar { background: rgb(13 16 24 / 0.82); border-color: var(--rule); box-shadow: 0 12px 36px rgb(0 0 0 / 0.45); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+/* The bar: a notch that grows out of a strip along the top of the window, and on scroll lets go and becomes a pill.
+   One hairline runs round the whole shape: strip, inward curve, notch, inward curve, strip. */
+.top { position: fixed; top: 9px; left: 50%; z-index: 60; width: min(880px, 100% - 4 * var(--flare) - 4px); translate: -50% 0; transition: top 0.55s var(--spring), width 0.6s var(--spring); }
+.bar { position: relative; display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 0 10px 0 16px; background: #000; border: 1px solid var(--edge); border-top-color: transparent; border-radius: 0 0 26px 26px; transition: min-height 0.45s var(--spring), border-radius 0.4s ease, background 0.3s, border-color 0.3s, box-shadow 0.3s; }
+.frame { position: fixed; top: 0; left: 0; right: 0; height: 10px; z-index: 59; pointer-events: none; background: #000; border-bottom: 1px solid var(--edge); transition: translate 0.45s ease, opacity 0.3s; }
+/* The four curves: the notch's two sides, and the page's two top corners. */
+.bar::before, .bar::after, .frame::before, .frame::after { content: ""; position: absolute; width: calc(var(--flare) + 1px); height: calc(var(--flare) + 1px); }
+.bar::before, .bar::after { top: -1px; transition: scale 0.35s ease, opacity 0.25s; }
+.frame::before, .frame::after { top: 9px; }
+.bar::before { right: 100%; transform-origin: 100% 0; }
+.bar::after { left: 100%; transform-origin: 0 0; }
+.frame::before { left: 0; }
+.frame::after { right: 0; }
+.bar::before, .frame::after { background: radial-gradient(circle at 0 100%, transparent calc(var(--flare) - 0.5px), var(--edge) var(--flare), var(--edge) calc(var(--flare) + 0.7px), #000 calc(var(--flare) + 1.2px)); }
+.bar::after, .frame::before { background: radial-gradient(circle at 100% 100%, transparent calc(var(--flare) - 0.5px), var(--edge) var(--flare), var(--edge) calc(var(--flare) + 0.7px), #000 calc(var(--flare) + 1.2px)); }
+.top.stuck { top: 12px; width: min(690px, 100% - 24px); }
+.top.stuck .bar { min-height: 52px; border-radius: 30px; background: rgb(0 0 0 / 0.8); border-color: rgb(255 255 255 / 0.13); box-shadow: 0 16px 40px rgb(0 0 0 / 0.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
+.top.stuck .bar::before, .top.stuck .bar::after { scale: 0; opacity: 0; }
+.top.stuck ~ .frame { translate: 0 -34px; opacity: 0; }
 .brand { display: inline-flex; align-items: center; gap: 9px; margin-right: auto; font-family: var(--display); font-size: 18px; font-variation-settings: "opsz" 36, "wght" 680, "wdth" 92.9; text-decoration: none; }
 .top nav { display: flex; gap: 2px; margin-right: auto; font-size: 14px; }
 .top nav a { padding: 5px 12px; border-radius: 999px; color: var(--muted); text-decoration: none; transition: background 0.2s, color 0.2s; }
@@ -53,7 +75,7 @@ main:focus { outline: none; }
 .sound[aria-pressed="true"] { color: #ffc96b; }
 .sound[aria-pressed="true"] .off { display: none; }
 
-.hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: clamp(40px, 9vh, 88px); }
+.hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: calc(70px + clamp(44px, 9vh, 92px)); }
 h1 { max-width: 15em; font-size: clamp(2.75rem, 6.4vw, 4.8125rem); line-height: 1.06; letter-spacing: -0.028em; }
 .lede { max-width: 44ch; margin: 22px 0 30px; font-size: clamp(1.02rem, 1.5vw, 1.15rem); color: #b4bac9; text-wrap: balance; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -63,10 +85,9 @@ h1 { max-width: 15em; font-size: clamp(2.75rem, 6.4vw, 4.8125rem); line-height: 
 .button.quiet { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px var(--rule); }
 .button.quiet:hover { background: rgb(255 255 255 / 0.11); }
 .button.small { min-height: 36px; padding: 0 16px; border-radius: 999px; font-size: 13.5px; }
-.button[aria-disabled="true"] { background: none; color: var(--muted); box-shadow: inset 0 0 0 1px var(--rule); translate: none; cursor: default; }
-/* With nothing to download yet, trying it is the thing to do: it takes the red and goes first. */
-.actions:has([aria-disabled="true"]) .button.quiet { order: -1; background: var(--berry); box-shadow: none; }
-.actions:has([aria-disabled="true"]) .button.quiet:hover { background: var(--berry-lit); box-shadow: 0 10px 28px rgb(217 45 72 / 0.35); }
+.button.get { background: var(--amber); color: #1c1203; }
+.button.get:hover { background: var(--amber-lit); box-shadow: 0 10px 28px rgb(255 173 51 / 0.35); }
+.button[aria-disabled="true"], .button[aria-disabled="true"]:hover { background: var(--amber); box-shadow: none; translate: none; cursor: default; }
 .fine { max-width: 80ch; margin: 16px 0 0; font-size: 0.8rem; color: var(--muted); }
 .fine b { margin-right: 0.6em; color: #cdd3e1; font-weight: 600; }
 
@@ -128,8 +149,9 @@ details[open] summary::after { transform: translateY(2px) rotate(225deg); }
 }
 
 @media (max-width: 640px) {
+  :root { --flare: 14px; }
   .top nav { display: none; }
-  .hero { padding-top: 40px; }
+  .hero { padding-top: 104px; }
   .scenes { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .scenes::-webkit-scrollbar { display: none; }
   .grid { grid-template-columns: 1fr; }

@@ -1,4 +1,4 @@
-// The menu that drops from the snowflake, item for item the app's own (AppDelegate.swift).
+// The menu that drops from the snowflake, after the app's own (AppDelegate.swift).
 import { el, icon } from './dom.js';
 import { SCENES } from '../engine/presets.js';
 import { sleepsUntilChristmas, sleepsLabel } from './countdown.js';
@@ -25,20 +25,18 @@ export function createMenu(root, button, app) {
       s.timer
         ? { label: `Stop Snow Timer (${clockText(s.timer.left)})`, run: () => app.stopTimer() }
         : { label: 'Start Snow Timer', submenu: [15, 25, 45, 60].map((minutes) => ({ label: `${minutes} Minutes`, run: () => app.startTimer(minutes) })) },
-      { label: 'Write a Banner…', run: () => app.settings('post') },
-      { label: 'Add a Calendar Event…', run: () => app.settings('post', { focus: 'event' }) },
-      { label: 'Advent Calendar…', run: () => app.settings('advent') },
+      { label: 'Write a Banner…', run: () => app.banner() },
+      { label: 'Add a Calendar Event…', run: () => app.event() },
+      { label: 'Open Today’s Advent Door', run: () => app.openDoor() },
       null,
       { label: 'Santa Announces Meetings', checked: s.meetings.on, run: () => app.setMeetings(!s.meetings.on) },
-      ...(s.meetings.on ? [{ note: next ? `Next: ${s.meetings.titles ? next.title : 'Meeting'} at ${app.time(next.at)}` : 'No meetings added yet' }] : []),
+      ...(s.meetings.on ? [{ note: next ? `Next: ${next.title} at ${app.time(next.at)}` : 'No meetings added yet' }] : []),
       null,
       { label: s.paused ? 'Resume' : 'Pause', run: () => app.setPaused(!s.paused) },
       null,
       { label: 'Falling Snow', checked: s.settings.snow.enabled, run: () => app.toggle('snow', 'enabled') },
       { label: 'Christmas Lights', checked: s.settings.lights.enabled, run: () => app.toggle('lights', 'enabled') },
       { label: 'Scenes', submenu: SCENES.map((scene) => ({ label: scene.name, checked: s.scene === scene.name, run: () => app.useScene(scene.name) })) },
-      null,
-      { label: 'Settings…', keys: '⌘,', run: () => app.settings('home'), strong: true },
     ];
   };
 
@@ -48,7 +46,7 @@ export function createMenu(root, button, app) {
     const checkable = 'checked' in item;
     const row = el('button', {
       type: 'button',
-      class: item.strong ? 'menu-row strong' : 'menu-row',
+      class: 'menu-row',
       role: checkable ? 'menuitemcheckbox' : 'menuitem',
       'aria-checked': checkable ? String(item.checked) : null,
       'aria-haspopup': item.submenu ? 'menu' : null,
